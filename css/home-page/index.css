@@ -3,6 +3,13 @@
    GRAM SAATHI - LARGE TYPOGRAPHY UPDATE
 ========================================= */
 
+body {
+    background-color: #e8f5e9 !important;
+    color: #1b5e20 !important;
+}
+
+
+
 :root {
     --green: #176b45;
     --green-dark: #104c35;

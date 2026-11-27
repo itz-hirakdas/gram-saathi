@@ -1,0 +1,58 @@
+
+@import url('./login.css');
+
+/* SIGNUP PAGE CUSTOMIZATION */
+
+.auth-container {
+    padding-top: 25px;
+    padding-bottom: 25px;
+}
+
+.auth-visual {
+    min-height: 720px;
+}
+
+.signup-wrapper {
+    max-width: 460px;
+}
+
+.signup-wrapper .form-description {
+    margin-bottom: 23px;
+}
+
+.signup-wrapper .form-group {
+    margin-bottom: 14px;
+}
+
+.signup-wrapper .form-group input {
+    height: 49px;
+}
+
+.signup-wrapper .auth-divider {
+    margin: 20px 0;
+}
+
+.terms-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 20px 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #718078;
+}
+
+.terms-check input {
+    margin-top: 3px;
+    accent-color: #16834b;
+}
+
+@media (max-width: 750px) {
+    .auth-visual {
+        display: none;
+    }
+
+    .signup-wrapper {
+        max-width: 500px;
+    }
+}

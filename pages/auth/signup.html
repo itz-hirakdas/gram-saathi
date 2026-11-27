@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | Gram Saathi</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../css/auth/signup.css">
+</head>
+
+<body>
+
+    <header class="auth-header">
+        <a href="../../index.html" class="brand">
+            <div class="brand-logo">G</div>
+            <div>
+                <h2>Gram Saathi</h2>
+                <span>Your Village, Your Growth</span>
+            </div>
+        </a>
+
+        <a href="../../index.html" class="back-home">← Back to Home</a>
+    </header>
+
+    <main class="auth-container">
+
+        <section class="auth-visual">
+            <div class="visual-content">
+                <span class="visual-tag">JOIN OUR COMMUNITY</span>
+
+                <h1>Let's build<br>a better <span>tomorrow.</span></h1>
+
+                <p>
+                    Become part of a growing community that believes
+                    in rural development, opportunities and progress.
+                </p>
+
+                <div class="visual-bottom">
+                    <div class="visual-icon">✦</div>
+                    <span>Your village. Your voice. Your growth.</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="auth-form-section">
+
+            <div class="auth-form-wrapper signup-wrapper">
+
+                <div class="mobile-brand">
+                    <div class="brand-logo">G</div>
+                    <h2>Gram Saathi</h2>
+                </div>
+
+                <span class="form-label">GET STARTED TODAY</span>
+
+                <h2 class="form-title">Create your account</h2>
+
+                <p class="form-description">
+                    Join Gram Saathi and explore new opportunities.
+                </p>
+
+                <form action="#" method="post">
+
+                    <div class="form-group">
+                        <label for="fullname">Full Name</label>
+                        <input
+                            type="text"
+                            id="fullname"
+                            name="fullname"
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email address"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Mobile Number</label>
+                        <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            placeholder="Enter your mobile number"
+                            autocomplete="tel"
+                            pattern="[0-9]{10}"
+                            maxlength="10"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="village">Village / Location</label>
+                        <input
+                            type="text"
+                            id="village"
+                            name="village"
+                            placeholder="Enter your village or location"
+                            autocomplete="address-level3"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Create Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirm-password">Confirm Password</label>
+                        <input
+                            type="password"
+                            id="confirm-password"
+                            name="confirm-password"
+                            placeholder="Confirm your password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                        >
+                    </div>
+
+                    <label class="remember terms-check">
+                        <input type="checkbox" required>
+                        I agree to the Terms of Service and Privacy Policy.
+                    </label>
+
+                    <button type="submit" class="auth-button">
+                        Create Account <span>→</span>
+                    </button>
+
+                </form>
+
+                <div class="auth-divider">
+                    <span>OR</span>
+                </div>
+
+                <p class="switch-text">
+                    Already have an account?
+                    <a href="login.html">Sign In</a>
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

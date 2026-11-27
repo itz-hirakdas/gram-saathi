@@ -1,0 +1,448 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resident Dashboard | Gram Saathi</title>
+
+    <link rel="stylesheet" href="../../../css/dashboard/resident-dashboard/user.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-house-chimney-window"></i>
+                </div>
+
+                <div class="brand-text">
+                    <h2>Gram Saathi</h2>
+                    <span>RESIDENT PORTAL</span>
+                </div>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-section-title">MAIN MENU</div>
+
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link active">
+                    <i class="fa-solid fa-table-columns"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="#profile" class="nav-link">
+                    <i class="fa-solid fa-user"></i>
+                    <span>My Profile</span>
+                </a>
+
+                <a href="#schemes" class="nav-link">
+                    <i class="fa-solid fa-landmark"></i>
+                    <span>Government Schemes</span>
+                </a>
+
+                <a href="#services" class="nav-link">
+                    <i class="fa-solid fa-file-circle-plus"></i>
+                    <span>Apply for Services</span>
+                </a>
+
+                <a href="#applications" class="nav-link">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <span>My Applications</span>
+                </a>
+
+                <a href="#complaints" class="nav-link">
+                    <i class="fa-solid fa-message"></i>
+                    <span>Complaints</span>
+                </a>
+
+                <a href="#notifications" class="nav-link">
+                    <i class="fa-solid fa-bell"></i>
+                    <span>Notifications</span>
+                    <span class="nav-badge">3</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-section-title">SUPPORT</div>
+
+            <nav class="sidebar-nav">
+                <a href="#help" class="nav-link">
+                    <i class="fa-solid fa-circle-question"></i>
+                    <span>Help & Support</span>
+                </a>
+
+                <a href="#contact" class="nav-link">
+                    <i class="fa-solid fa-headset"></i>
+                    <span>Contact Us</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-user">
+                    <div class="user-avatar">RD</div>
+                    <div class="sidebar-user-info">
+                        <strong>Resident Demo</strong>
+                        <span>Village Resident</span>
+                    </div>
+                </div>
+
+                <a href="../auth/login.html" class="logout-link">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOP HEADER -->
+            <header class="top-header">
+
+                <div class="header-left">
+                    <div class="breadcrumb">
+                        <span>Resident Portal</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                        <strong>Dashboard</strong>
+                    </div>
+                </div>
+
+                <div class="header-right">
+
+                    <div class="header-date">
+                        <i class="fa-regular fa-calendar"></i>
+                        <span id="currentDate">Loading date...</span>
+                    </div>
+
+                    <a href="#notifications" class="header-notification" aria-label="Notifications">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="notification-dot"></span>
+                    </a>
+
+                    <a href="#profile" class="header-profile">
+                        <div class="user-avatar">RD</div>
+                        <div class="header-user-info">
+                            <strong>Resident Demo</strong>
+                            <span>Resident Account</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </a>
+
+                </div>
+
+            </header>
+
+
+            <!-- PAGE CONTENT -->
+            <div class="page-content">
+
+                <!-- WELCOME SECTION -->
+                <section class="welcome-section">
+
+                    <div class="welcome-text">
+                        <div class="welcome-label">
+                            <i class="fa-solid fa-hand-sparkles"></i>
+                            RESIDENT DASHBOARD
+                        </div>
+
+                        <h1>Welcome back, <span>Resident!</span></h1>
+
+                        <p>
+                            Access government services, track your applications
+                            and stay updated with your Gram Panchayat.
+                        </p>
+
+                        <div class="welcome-location">
+                            <i class="fa-solid fa-location-dot"></i>
+                            Your Village, Gram Panchayat, West Bengal
+                        </div>
+                    </div>
+
+                    <div class="welcome-icon">
+                        <i class="fa-solid fa-house-chimney-user"></i>
+                    </div>
+
+                </section>
+
+
+                <!-- STATISTICS -->
+                <section class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fa-solid fa-file-lines"></i>
+                        </div>
+
+                        <div class="stat-info">
+                            <span>Total Applications</span>
+                            <h2>12</h2>
+                            <small>All submitted applications</small>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+
+                        <div class="stat-info">
+                            <span>Pending Applications</span>
+                            <h2>04</h2>
+                            <small>Awaiting review</small>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+
+                        <div class="stat-info">
+                            <span>Approved Applications</span>
+                            <h2>07</h2>
+                            <small>Successfully approved</small>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon red">
+                            <i class="fa-solid fa-comments"></i>
+                        </div>
+
+                        <div class="stat-info">
+                            <span>Open Complaints</span>
+                            <h2>01</h2>
+                            <small>Under resolution</small>
+                        </div>
+                    </div>
+
+                </section>
+
+
+                <!-- QUICK ACTIONS -->
+                <section class="content-section" id="services">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Quick Services</h2>
+                            <p>Access frequently used resident services.</p>
+                        </div>
+
+                        <a href="#services" class="view-all">
+                            View all services
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="services-grid">
+
+                        <a href="#applications" class="service-card">
+                            <div class="service-icon service-blue">
+                                <i class="fa-solid fa-file-circle-plus"></i>
+                            </div>
+                            <h3>Apply for Certificate</h3>
+                            <p>Submit applications for official certificates.</p>
+                            <span class="service-arrow">
+                                Apply now <i class="fa-solid fa-arrow-right"></i>
+                            </span>
+                        </a>
+
+                        <a href="#schemes" class="service-card">
+                            <div class="service-icon service-green">
+                                <i class="fa-solid fa-hand-holding-heart"></i>
+                            </div>
+                            <h3>Government Schemes</h3>
+                            <p>Explore available government welfare schemes.</p>
+                            <span class="service-arrow">
+                                Explore schemes <i class="fa-solid fa-arrow-right"></i>
+                            </span>
+                        </a>
+
+                        <a href="#complaints" class="service-card">
+                            <div class="service-icon service-orange">
+                                <i class="fa-solid fa-message"></i>
+                            </div>
+                            <h3>Submit Complaint</h3>
+                            <p>Report local issues and submit grievances.</p>
+                            <span class="service-arrow">
+                                Submit now <i class="fa-solid fa-arrow-right"></i>
+                            </span>
+                        </a>
+
+                        <a href="#profile" class="service-card">
+                            <div class="service-icon service-purple">
+                                <i class="fa-solid fa-user-pen"></i>
+                            </div>
+                            <h3>Update Profile</h3>
+                            <p>Review and update your personal information.</p>
+                            <span class="service-arrow">
+                                View profile <i class="fa-solid fa-arrow-right"></i>
+                            </span>
+                        </a>
+
+                    </div>
+
+                </section>
+
+
+                <!-- LOWER CONTENT -->
+                <div class="dashboard-bottom-grid">
+
+                    <!-- RECENT APPLICATIONS -->
+                    <section class="content-panel" id="applications">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Recent Applications</h2>
+                                <p>Track the latest application updates.</p>
+                            </div>
+
+                            <a href="#applications" class="view-all">View all</a>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Application ID</th>
+                                        <th>Service</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <tr>
+                                        <td>#GS10245</td>
+                                        <td>Income Certificate</td>
+                                        <td>20 Nov 2026</td>
+                                        <td><span class="status approved">Approved</span></td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>#GS10246</td>
+                                        <td>Residence Certificate</td>
+                                        <td>22 Nov 2026</td>
+                                        <td><span class="status pending">Pending</span></td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>#GS10247</td>
+                                        <td>Birth Certificate</td>
+                                        <td>24 Nov 2026</td>
+                                        <td><span class="status review">Under Review</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </section>
+
+
+                    <!-- NOTICES -->
+                    <section class="content-panel notices-panel" id="notifications">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Latest Notices</h2>
+                                <p>Important village announcements.</p>
+                            </div>
+
+                            <a href="#notifications" class="view-all">View all</a>
+                        </div>
+
+                        <div class="notice-list">
+
+                            <div class="notice-item">
+                                <div class="notice-icon notice-blue">
+                                    <i class="fa-solid fa-bullhorn"></i>
+                                </div>
+
+                                <div class="notice-content">
+                                    <h3>Gram Sabha Meeting</h3>
+                                    <p>Residents are informed about the upcoming Gram Sabha meeting.</p>
+                                    <span>25 November 2026</span>
+                                </div>
+                            </div>
+
+                            <div class="notice-item">
+                                <div class="notice-icon notice-green">
+                                    <i class="fa-solid fa-calendar-check"></i>
+                                </div>
+
+                                <div class="notice-content">
+                                    <h3>Government Service Camp</h3>
+                                    <p>A public service assistance camp will be organised at the Panchayat office.</p>
+                                    <span>23 November 2026</span>
+                                </div>
+                            </div>
+
+                            <div class="notice-item">
+                                <div class="notice-icon notice-orange">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                </div>
+
+                                <div class="notice-content">
+                                    <h3>Important Announcement</h3>
+                                    <p>Residents can contact the Panchayat office for application assistance.</p>
+                                    <span>21 November 2026</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+
+                <!-- FOOTER -->
+                <footer class="dashboard-footer">
+                    <p>
+                        © 2026 Gram Saathi. All Rights Reserved.
+                    </p>
+
+                    <div>
+                        <a href="#help">Help</a>
+                        <a href="#contact">Contact</a>
+                        <a href="#privacy">Privacy Policy</a>
+                    </div>
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <!-- DATE SCRIPT -->
+    <script>
+        const dateElement = document.getElementById("currentDate");
+
+        const today = new Date();
+
+        dateElement.textContent = today.toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+    </script>
+
+</body>
+</html>

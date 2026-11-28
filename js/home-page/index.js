@@ -242,7 +242,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
             },
             {
-                threshold: 0.12,
+                threshold: 0.13,
                 rootMargin: "0px 0px -35px 0px"
             }
         );

@@ -1471,7 +1471,7 @@ section[id] {
         align-items: flex-start;
         flex-direction: column;
         gap: 8px;
-        font-size: 10px;
+        font-size: 11px;
     }
 }
 

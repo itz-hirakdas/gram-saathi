@@ -1420,3 +1420,121 @@ img {
     max-width: 100%;
 }
 
+
+
+/* =========================================
+   GRAM SAATHI - MODERN TOP NAVIGATION
+========================================= */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.site-header .brand {
+    flex-shrink: 0;
+}
+
+.site-header .main-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    flex: 1;
+}
+
+.site-header .main-nav a {
+    position: relative;
+    display: inline-block;
+    padding: 10px 0;
+    color: #26352e;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.site-header .main-nav a:hover {
+    color: #16a36a;
+    transform: translateY(-2px);
+}
+
+.site-header .main-nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 2px;
+    width: 0;
+    height: 3px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #16a36a, #55c98b, #f2c14e);
+    transition: width 0.35s ease;
+}
+
+.site-header .main-nav a:hover::after {
+    width: 100%;
+}
+
+/* Login and action buttons on right */
+
+.site-header .nav-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+    flex-shrink: 0;
+}
+
+.site-header .nav-actions a {
+    font-size: 15px;
+    font-weight: 750;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.site-header .nav-actions a:first-child {
+    color: #138b58;
+    padding: 11px 22px;
+    border: 2px solid #138b58;
+    border-radius: 10px;
+}
+
+.site-header .nav-actions a:first-child:hover {
+    color: white;
+    background: #138b58;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(19, 139, 88, 0.2);
+}
+
+/* Active navigation link */
+
+.site-header .main-nav a.active {
+    color: #138b58;
+}
+
+.site-header .main-nav a.active::after {
+    width: 100%;
+}
+
+/* Responsive navigation */
+
+@media (max-width: 900px) {
+    .site-header .main-nav {
+        gap: 16px;
+    }
+
+    .site-header .main-nav a {
+        font-size: 14px;
+    }
+
+    .site-header .nav-actions a {
+        font-size: 14px;
+    }
+}
+

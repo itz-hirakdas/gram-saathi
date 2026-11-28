@@ -3,13 +3,12 @@ import { supabase } from "./supabase.js";
 
 const loginForm = document.getElementById("loginForm");
 const loginButton = document.getElementById("loginButton");
+const googleLoginButton = document.getElementById("googleLoginButton");
 const loginMessage = document.getElementById("loginMessage");
+const passwordInput = document.getElementById("password");
+const togglePassword = document.getElementById("togglePassword");
 
-function showMessage(message, type = "error") {
-    loginMessage.textContent = message;
-    loginMessage.style.color =
-        type === "success" ? "green" : "red";
-}
+let loginInProgress = false;
 
 const dashboardRoutes = {
     resident: "../dashboard/resident-dashboard/user.html",
@@ -20,66 +19,144 @@ const dashboardRoutes = {
     state_officer: "../dashboard/officer-dashboard/officer.html"
 };
 
+function showMessage(message, type = "error") {
+    loginMessage.hidden = false;
+    loginMessage.textContent = message;
+    loginMessage.className = `auth-message ${type}`;
+}
+
+function setLoading(loading) {
+    loginButton.disabled = loading;
+    googleLoginButton.disabled = loading;
+
+    loginButton.innerHTML = loading
+        ? '<span>Signing in...</span>'
+        : '<span>Sign In</span><i class="fa-solid fa-arrow-right"></i>';
+}
+
+async function redirectByRole(user) {
+    if (!user) {
+        throw new Error("Unable to identify your account.");
+    }
+
+    const { data: profile, error } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .single();
+
+    if (error || !profile) {
+        console.error("Profile error:", error);
+        throw new Error("Your account profile could not be found. Please contact support.");
+    }
+
+    const destination = dashboardRoutes[profile.role];
+
+    if (!destination) {
+        throw new Error("Your account does not have an authorized dashboard.");
+    }
+
+    window.location.replace(destination);
+}
+
 loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+    if (loginInProgress) return;
 
-    loginButton.disabled = true;
-    loginButton.textContent = "Signing in...";
-    showMessage("");
+    loginInProgress = true;
+    setLoading(true);
+    loginMessage.hidden = true;
+
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const password = passwordInput.value;
 
     try {
-        // Step 1: Authenticate the user
-        const { data: authData, error: authError } =
-            await supabase.auth.signInWithPassword({
-                email,
-                password
-            });
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password
+        });
 
-        if (authError) {
-            throw authError;
-        }
+        if (error) throw error;
 
-        // Step 2: Get the user's role from their profile
-        const { data: profile, error: profileError } = await supabase
-            .from("profiles")
-            .select("role")
-            .eq("id", authData.user.id)
-            .single();
-
-        if (profileError || !profile) {
-            await supabase.auth.signOut();
-            throw new Error(
-                "Your profile could not be found. Please contact support."
-            );
-        }
-
-        // Step 3: Find the dashboard for that role
-        const dashboard = dashboardRoutes[profile.role];
-
-        if (!dashboard) {
-            await supabase.auth.signOut();
-            throw new Error(
-                "Your account does not have an authorized dashboard."
-            );
-        }
-
-        // Step 4: Redirect
-        showMessage("Login successful! Redirecting...", "success");
-
-        window.location.replace(dashboard);
+        showMessage("Login successful. Redirecting...", "success");
+        await redirectByRole(data.user);
 
     } catch (error) {
         console.error("Login error:", error);
+        showMessage(error.message || "Unable to sign in. Please try again.");
 
-        showMessage(
-            error.message || "Unable to sign in. Please try again."
-        );
-
-        loginButton.disabled = false;
-        loginButton.textContent = "Sign In";
+        loginInProgress = false;
+        setLoading(false);
     }
 });
 
+googleLoginButton.addEventListener("click", async () => {
+    if (loginInProgress) return;
+
+    loginInProgress = true;
+    setLoading(true);
+    showMessage("Connecting to Google...", "success");
+
+    try {
+        const redirectTo = new URL("./login.html", window.location.href).href;
+
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider: "google",
+            options: { redirectTo }
+        });
+
+        if (error) throw error;
+
+    } catch (error) {
+        console.error("Google login error:", error);
+        showMessage(error.message || "Google sign-in could not be started.");
+
+        loginInProgress = false;
+        setLoading(false);
+    }
+});
+
+togglePassword.addEventListener("click", () => {
+    const show = passwordInput.type === "password";
+
+    passwordInput.type = show ? "text" : "password";
+    togglePassword.innerHTML = show
+        ? '<i class="fa-regular fa-eye-slash"></i>'
+        : '<i class="fa-regular fa-eye"></i>';
+
+    togglePassword.setAttribute(
+        "aria-label",
+        show ? "Hide password" : "Show password"
+    );
+});
+
+async function checkExistingSession() {
+    try {
+        const { data: { session }, error } = await supabase.auth.getSession();
+
+        if (error) throw error;
+        if (!session) return;
+
+        loginInProgress = true;
+        setLoading(true);
+        showMessage("Existing session found. Redirecting...", "success");
+
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+
+        if (userError || !user) {
+            throw new Error("Unable to verify your session. Please sign in again.");
+        }
+
+        await redirectByRole(user);
+
+    } catch (error) {
+        console.error("Session check error:", error);
+        showMessage(error.message || "Please sign in again.");
+
+        loginInProgress = false;
+        setLoading(false);
+    }
+}
+
+checkExistingSession();

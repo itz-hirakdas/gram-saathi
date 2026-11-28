@@ -271,4 +271,3 @@ document.addEventListener("DOMContentLoaded", () => {
     console.log("Gram Saathi homepage initialized.");
 
 });
-

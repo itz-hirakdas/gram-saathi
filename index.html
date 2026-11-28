@@ -4,68 +4,63 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Gram Saathi - Your Village, Your Growth.">
-    <title>Gram Saathi | Your Village, Your Growth</title>
+
+    <meta name="description" content="Gram Saathi helps rural communities discover useful information, services and opportunities. Your Village. Your Growth.">
+    <meta name="theme-color" content="#ffffff">
+
+    <title>Gram Saathi | Your Village. Your Growth.</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="./css/home-page/index.css">
+
+    <script src="./js/home-page/index.js" defer></script>
 </head>
 
 <body>
 
-    <!-- Announcement Bar -->
-    <div class="announcement">
-        <div class="container announcement-inner">
-            <span>● Building stronger villages, together</span>
-            <a href="#about">Discover Gram Saathi ↗</a>
+    <!-- Announcement -->
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <p>
+                <span class="status-dot"></span>
+                A digital companion for rural communities
+            </p>
+
+            <a href="#about">Discover Gram Saathi <span>↗</span></a>
         </div>
     </div>
 
-    
-    
-    <!-- =========================================
-        GRAM SAATHI - NAVIGATION BAR
-    ========================================= -->
-
-    <header class="site-header">
-
+    <!-- Header -->
+    <header class="site-header" id="siteHeader">
         <div class="container nav-wrap">
 
-            <!-- Logo -->
-            <a class="brand" href="./index.html">
-                <span class="brand-mark">⌂</span>
+            <a href="./index.html" class="brand" aria-label="Gram Saathi Home">
+                <span class="brand-symbol">g.</span>
 
-                <span class="brand-copy">
-                    <strong>gram<span>saathi</span></strong>
+                <span class="brand-name">
+                    gram<span>saathi</span>
                     <small>YOUR VILLAGE. YOUR GROWTH.</small>
                 </span>
             </a>
 
-            <!-- Desktop Navigation -->
-            <nav class="main-nav" aria-label="Main navigation">
-
-                <a class="active" href="./index.html">Home</a>
-                <a href="#about">About Us</a>
-                <a href="#services">Services</a>
-                <a href="#how-it-works">How It Works</a>
-                <a href="#contact">Contact</a>
-
+            <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#services" class="nav-link">Services</a>
+                <a href="#how-it-works" class="nav-link">How it works</a>
+                <a href="#contact" class="nav-link">Contact</a>
             </nav>
 
-            <!-- Login - Right Side -->
             <div class="nav-actions">
-
-                <a class="login-link" href="./pages/auth/login.html">
-                    Log In <span>↗</span>
+                <a href="./pages/auth/login.html" class="login-button">
+                    Log in <span>↗</span>
                 </a>
-
             </div>
 
-            <!-- Mobile Hamburger -->
             <button
                 class="mobile-menu"
                 id="mobileMenu"
@@ -81,381 +76,427 @@
 
         </div>
 
-        <!-- Mobile Navigation -->
-        <nav
-            class="mobile-nav"
-            id="mobileNav"
-            aria-label="Mobile navigation"
-            hidden
-        >
-
-            <a href="./index.html">Home</a>
-            <a href="#about">About Us</a>
+        <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden>
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
             <a href="#services">Services</a>
-            <a href="#how-it-works">How It Works</a>
+            <a href="#how-it-works">How it works</a>
             <a href="#contact">Contact</a>
 
-            <div class="mobile-nav-actions">
-                <a href="./pages/auth/login.html">
-                    Log In ↗
-                </a>
-            </div>
-
+            <a href="./pages/auth/login.html" class="mobile-login">
+                Log in to Gram Saathi ↗
+            </a>
         </nav>
-
     </header>
-
 
     <main>
 
-        <!-- Hero Section -->
-        <section class="hero">
-            <div class="container hero-grid">
+        <!-- Hero -->
+        <section class="hero" id="home">
+            <div class="container hero-layout">
 
-                <div class="hero-copy">
+                <div class="hero-content" data-reveal>
+
                     <div class="eyebrow">
-                        ✳ A NEW WAY FOR RURAL INDIA
+                        <span class="eyebrow-line"></span>
+                        A PLATFORM FOR RURAL INDIA
                     </div>
 
                     <h1>
-                        Bringing progress<br>
-                        closer to <span>every village.</span>
+                        Bringing useful
+                        information closer
+                        to <span>every village.</span>
                     </h1>
 
                     <p class="hero-description">
-                        Your trusted digital companion for essential
-                        services, helpful information and new
-                        opportunities — all in one place.
+                        From essential information to new opportunities,
+                        Gram Saathi is being built to make discovering
+                        helpful resources simpler for rural communities.
                     </p>
 
-                    <div class="hero-actions">
-                        <a href="#services" class="button">
-                            Explore What We Do →
+                    <div class="hero-buttons">
+                        <a href="#services" class="primary-button">
+                            Explore services
+                            <span>↗</span>
                         </a>
 
-                        <a href="#about" class="text-link">
-                            ▶ Get to Know Us
+                        <a href="#about" class="secondary-link">
+                            Learn about us
+                            <span>→</span>
                         </a>
                     </div>
 
-                    <div class="hero-proof">
-                        <div class="proof-avatars">
-                            <span>G</span>
-                            <span>S</span>
-                            <span>+</span>
-                        </div>
-
-                        <p>
-                            <strong>Rooted in community.</strong><br>
-                            Focused on a brighter tomorrow.
-                        </p>
+                    <div class="hero-note">
+                        <span class="note-icon">✓</span>
+                        <span>
+                            Built with a community-first approach
+                        </span>
                     </div>
+
                 </div>
 
-                <div class="hero-visual">
-                    <div class="visual-backdrop"></div>
+                <div class="hero-media" data-reveal>
 
-                    <div class="photo-frame">
+                    <div class="hero-image">
                         <img
-                            src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1100&q=85"
-                            alt="Beautiful green rural landscape">
-
-                        <div class="photo-shade"></div>
-
-                        <div class="photo-caption">
-                            <span>⌂</span>
-                            <div>
-                                <strong>Stronger Communities</strong>
-                                <small>Start with connected villages</small>
-                            </div>
-                        </div>
+                            src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85"
+                            alt="Green agricultural fields and rural landscape"
+                            fetchpriority="high"
+                        >
                     </div>
 
-                    <div class="floating-card card-top">
-                        <span class="float-icon">✦</span>
+                    <div class="image-caption">
+                        <span class="caption-mark">G</span>
                         <div>
-                            <strong>Opportunities</strong>
-                            <small>Within your reach</small>
+                            <strong>Gram Saathi</strong>
+                            <span>Connecting people with possibilities</span>
                         </div>
                     </div>
 
-                    <div class="floating-card card-bottom">
-                        <span class="float-icon">◎</span>
-                        <div>
-                            <strong>One Helpful Platform</strong>
-                            <small>Many ways to move forward</small>
-                        </div>
+                    <div class="hero-side-label">
+                        <span>01</span>
+                        <span>COMMUNITY FIRST</span>
                     </div>
+
                 </div>
 
             </div>
 
             <div class="container hero-bottom">
-                <span>MADE FOR THE PEOPLE, POWERED BY POSSIBILITY</span>
-                <span>● SCROLL TO EXPLORE</span>
+                <span>INFORMATION</span>
+                <span class="hero-bottom-line"></span>
+                <span>ACCESS</span>
+                <span class="hero-bottom-line"></span>
+                <span>OPPORTUNITY</span>
             </div>
         </section>
 
-        <!-- About Section -->
-        <section class="intro section-pad" id="about">
-            <div class="container intro-grid">
-
-                <div class="section-kicker">
-                    01 / WHO WE ARE
-                </div>
-
-                <div class="intro-content">
-                    <h2>
-                        When villages move forward,<br>
-                        <span>the whole nation grows.</span>
-                    </h2>
-
-                    <div class="intro-bottom">
-                        <p>
-                            Gram Saathi is built around a simple belief:
-                            everyone deserves access to the information,
-                            services and opportunities that help them
-                            thrive. We're here to make the journey simpler,
-                            more connected and more inclusive.
-                        </p>
-
-                        <a href="#contact" class="underlined-link">
-                            Our Purpose, In Action ↗
-                        </a>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- Services Section -->
-        <section class="services section-pad" id="services">
+        <!-- Quick access -->
+        <section class="quick-section">
             <div class="container">
 
-                <div class="section-heading">
+                <div class="quick-heading">
                     <div>
-                        <div class="section-kicker">
-                            02 / WHAT WE OFFER
-                        </div>
+                        <span class="section-label">START HERE</span>
+                        <h2>What are you looking for?</h2>
+                    </div>
 
+                    <p>
+                        Explore the areas Gram Saathi is working to bring
+                        closer to your community.
+                    </p>
+                </div>
+
+                <div class="quick-grid">
+
+                    <a href="#services" class="quick-item">
+                        <span class="quick-icon">01</span>
+                        <span class="quick-text">
+                            <strong>Public services</strong>
+                            <small>Information and guidance</small>
+                        </span>
+                        <span class="quick-arrow">↗</span>
+                    </a>
+
+                    <a href="#services" class="quick-item">
+                        <span class="quick-icon">02</span>
+                        <span class="quick-text">
+                            <strong>Agriculture</strong>
+                            <small>Farming resources</small>
+                        </span>
+                        <span class="quick-arrow">↗</span>
+                    </a>
+
+                    <a href="#services" class="quick-item">
+                        <span class="quick-icon">03</span>
+                        <span class="quick-text">
+                            <strong>Education</strong>
+                            <small>Learning resources</small>
+                        </span>
+                        <span class="quick-arrow">↗</span>
+                    </a>
+
+                    <a href="#services" class="quick-item">
+                        <span class="quick-icon">04</span>
+                        <span class="quick-text">
+                            <strong>Opportunities</strong>
+                            <small>Jobs and career information</small>
+                        </span>
+                        <span class="quick-arrow">↗</span>
+                    </a>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- About -->
+        <section class="about-section section-space" id="about">
+            <div class="container about-layout">
+
+                <div class="about-heading" data-reveal>
+                    <span class="section-label">ABOUT GRAM SAATHI</span>
+
+                    <h2>
+                        Progress should
+                        reach <span>everyone.</span>
+                    </h2>
+                </div>
+
+                <div class="about-content" data-reveal>
+                    <p class="about-lead">
+                        Where you live should never limit what you can
+                        learn, discover or achieve.
+                    </p>
+
+                    <p>
+                        Gram Saathi is a digital initiative focused on
+                        making useful information, public-service
+                        resources and opportunities easier to discover
+                        for people in rural communities.
+                    </p>
+
+                    <p>
+                        Our goal is simple: bring people and helpful
+                        resources closer through an accessible,
+                        straightforward digital platform.
+                    </p>
+
+                    <a href="#contact" class="text-button">
+                        Get to know our mission <span>↗</span>
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Services -->
+        <section class="services-section section-space" id="services">
+            <div class="container">
+
+                <div class="section-heading" data-reveal>
+                    <div>
+                        <span class="section-label">EXPLORE THE PLATFORM</span>
                         <h2>
-                            Useful Services.<br>
-                            <span>Meaningful Impact.</span>
+                            Information that<br>
+                            <span>matters in everyday life.</span>
                         </h2>
                     </div>
 
                     <p>
-                        Explore a growing range of resources designed
-                        to support everyday life and help rural
-                        communities unlock their potential.
+                        Explore the different areas Gram Saathi aims
+                        to support. Resources and service information
+                        will be introduced and verified as they become
+                        available.
                     </p>
                 </div>
 
-                <div class="service-grid">
+                <div class="service-list">
 
-                    <article class="service-card service-featured">
-                        <div class="service-top">
-                            <span class="service-icon">⌂</span>
-                            <span class="card-number">01</span>
+                    <article class="service-item" data-reveal>
+                        <div class="service-index">01</div>
+
+                        <div class="service-icon">⌂</div>
+
+                        <div class="service-info">
+                            <h3>Government Schemes &amp; Support</h3>
+                            <p>
+                                Information about public welfare schemes,
+                                eligibility and essential services.
+                            </p>
                         </div>
 
-                        <h3>Government Schemes & Support</h3>
-
-                        <p>
-                            Find helpful information about public
-                            welfare schemes, eligibility and
-                            essential services.
-                        </p>
-
-                        <a href="#contact">Explore Service ↗</a>
+                        <a href="#contact" class="service-link" aria-label="Ask about Government Schemes and Support">
+                            <span>Learn more</span>
+                            <span>↗</span>
+                        </a>
                     </article>
 
-                    <article class="service-card">
-                        <div class="service-top">
-                            <span class="service-icon icon-gold">✿</span>
-                            <span class="card-number">02</span>
+                    <article class="service-item" data-reveal>
+                        <div class="service-index">02</div>
+
+                        <div class="service-icon">✳</div>
+
+                        <div class="service-info">
+                            <h3>Agriculture &amp; Farming</h3>
+                            <p>
+                                Farming resources, agricultural
+                                information and useful knowledge.
+                            </p>
                         </div>
 
-                        <h3>Agriculture & Farming</h3>
-
-                        <p>
-                            Discover useful farming resources,
-                            updates and knowledge for a stronger harvest.
-                        </p>
-
-                        <a href="#contact">Explore Service ↗</a>
+                        <a href="#contact" class="service-link" aria-label="Ask about Agriculture and Farming">
+                            <span>Learn more</span>
+                            <span>↗</span>
+                        </a>
                     </article>
 
-                    <article class="service-card">
-                        <div class="service-top">
-                            <span class="service-icon icon-blue">⌁</span>
-                            <span class="card-number">03</span>
+                    <article class="service-item" data-reveal>
+                        <div class="service-index">03</div>
+
+                        <div class="service-icon">▤</div>
+
+                        <div class="service-info">
+                            <h3>Education &amp; Learning</h3>
+                            <p>
+                                Learning resources and information
+                                to support educational growth.
+                            </p>
                         </div>
 
-                        <h3>Education & Learning</h3>
-
-                        <p>
-                            Explore learning resources and information
-                            that can open doors to new possibilities.
-                        </p>
-
-                        <a href="#contact">Explore Service ↗</a>
+                        <a href="#contact" class="service-link" aria-label="Ask about Education and Learning">
+                            <span>Learn more</span>
+                            <span>↗</span>
+                        </a>
                     </article>
 
-                    <article class="service-card">
-                        <div class="service-top">
-                            <span class="service-icon icon-orange">＋</span>
-                            <span class="card-number">04</span>
+                    <article class="service-item" data-reveal>
+                        <div class="service-index">04</div>
+
+                        <div class="service-icon">＋</div>
+
+                        <div class="service-info">
+                            <h3>Health &amp; Wellbeing</h3>
+                            <p>
+                                Health awareness information and
+                                useful community resources.
+                            </p>
                         </div>
 
-                        <h3>Health & Wellbeing</h3>
-
-                        <p>
-                            Access useful health awareness information
-                            and guidance for your community.
-                        </p>
-
-                        <a href="#contact">Explore Service ↗</a>
+                        <a href="#contact" class="service-link" aria-label="Ask about Health and Wellbeing">
+                            <span>Learn more</span>
+                            <span>↗</span>
+                        </a>
                     </article>
 
-                    <article class="service-card">
-                        <div class="service-top">
-                            <span class="service-icon icon-purple">↗</span>
-                            <span class="card-number">05</span>
+                    <article class="service-item" data-reveal>
+                        <div class="service-index">05</div>
+
+                        <div class="service-icon">↗</div>
+
+                        <div class="service-info">
+                            <h3>Jobs &amp; Opportunities</h3>
+                            <p>
+                                Career information, skill development
+                                and opportunities for growth.
+                            </p>
                         </div>
 
-                        <h3>Jobs & Opportunities</h3>
-
-                        <p>
-                            Take a step toward skills, career information
-                            and opportunities for growth.
-                        </p>
-
-                        <a href="#contact">Explore Service ↗</a>
-                    </article>
-
-                    <article class="service-card service-cta">
-                        <span class="cta-spark">✳</span>
-
-                        <h3>Something You Need?</h3>
-
-                        <p>
-                            We're working to bring more useful
-                            resources closer to you.
-                        </p>
-
-                        <a href="#contact" class="button button-light">
-                            Get In Touch →
+                        <a href="#contact" class="service-link" aria-label="Ask about Jobs and Opportunities">
+                            <span>Learn more</span>
+                            <span>↗</span>
                         </a>
                     </article>
 
                 </div>
 
-                <p class="disclaimer">
-                    Service information and availability will be
-                    added and verified as the platform develops.
-                </p>
+                <div class="services-note">
+                    <span class="note-icon">i</span>
+                    <p>
+                        These are planned areas of support. Availability
+                        of specific resources and services may vary.
+                        Always verify official information with the
+                        relevant authority.
+                    </p>
+                </div>
 
             </div>
         </section>
 
-        <!-- How It Works -->
-        <section class="how section-pad" id="how-it-works">
-            <div class="container how-grid">
+        <!-- How it works -->
+        <section class="process-section section-space" id="how-it-works">
+            <div class="container">
 
-                <div class="how-copy">
-                    <div class="section-kicker">
-                        03 / SIMPLE BY DESIGN
-                    </div>
+                <div class="process-heading" data-reveal>
+                    <span class="section-label">HOW IT WORKS</span>
 
                     <h2>
-                        Getting Started<br>
-                        Should Feel <span>Easy.</span>
+                        A simpler way to<br>
+                        <span>find your next step.</span>
                     </h2>
 
                     <p>
-                        We're shaping Gram Saathi to make finding
-                        the right information feel clear and
-                        straightforward.
+                        Gram Saathi is designed around a straightforward
+                        experience that helps people discover and
+                        understand useful information.
                     </p>
-
-                    <a href="#contact" class="underlined-link">
-                        Have a Question? Talk to Us ↗
-                    </a>
                 </div>
 
-                <div class="steps">
+                <div class="process-grid">
 
-                    <div class="step">
-                        <span class="step-no">01</span>
+                    <article class="process-card" data-reveal>
+                        <span class="process-number">01</span>
+                        <div class="process-line"></div>
+                        <h3>Discover</h3>
+                        <p>
+                            Start with a topic or category that
+                            matters to you.
+                        </p>
+                    </article>
 
-                        <div>
-                            <h3>Find What You Need</h3>
-                            <p>
-                                Browse helpful categories and discover
-                                relevant information.
-                            </p>
-                        </div>
+                    <article class="process-card" data-reveal>
+                        <span class="process-number">02</span>
+                        <div class="process-line"></div>
+                        <h3>Understand</h3>
+                        <p>
+                            Explore relevant information and
+                            understand the available guidance.
+                        </p>
+                    </article>
 
-                        <span class="step-arrow">↗</span>
-                    </div>
-
-                    <div class="step">
-                        <span class="step-no">02</span>
-
-                        <div>
-                            <h3>Explore the Details</h3>
-                            <p>
-                                Understand the available resources
-                                and what steps may be needed.
-                            </p>
-                        </div>
-
-                        <span class="step-arrow">↗</span>
-                    </div>
-
-                    <div class="step">
-                        <span class="step-no">03</span>
-
-                        <div>
-                            <h3>Take Your Next Step</h3>
-                            <p>
-                                Use the information to connect with
-                                the right service or opportunity.
-                            </p>
-                        </div>
-
-                        <span class="step-arrow">↗</span>
-                    </div>
+                    <article class="process-card" data-reveal>
+                        <span class="process-number">03</span>
+                        <div class="process-line"></div>
+                        <h3>Take action</h3>
+                        <p>
+                            Use the information to identify
+                            your next step.
+                        </p>
+                    </article>
 
                 </div>
+
             </div>
         </section>
 
-        <!-- Contact CTA -->
-        <section class="closing" id="contact">
-            <div class="container closing-inner">
+        <!-- Contact -->
+        <section class="contact-section" id="contact">
+            <div class="container contact-layout">
 
-                <div class="closing-mark">✳</div>
+                <div class="contact-content" data-reveal>
+                    <span class="section-label">LET'S CONNECT</span>
 
-                <p class="closing-label">
-                    LET'S GROW, TOGETHER
-                </p>
+                    <h2>
+                        Your voice can<br>
+                        help us <span>grow.</span>
+                    </h2>
 
-                <h2>
-                    A Brighter Future<br>
-                    Starts <span>With Us.</span>
-                </h2>
+                    <p>
+                        Have a question, suggestion or idea?
+                        Get in touch with the Gram Saathi team.
+                    </p>
 
-                <p class="closing-description">
-                    Have an idea, a question or a suggestion?
-                    We'd love to hear from you.
-                </p>
+                    <a href="mailto:support@gram-saathi-wb.online" class="contact-button">
+                        Contact our team <span>↗</span>
+                    </a>
+                </div>
 
-                <a href="mailto:support@gram-saathi-wb.online"
-                    class="button button-light">
-                    Get In Touch ↗
-                </a>
+                <div class="contact-details" data-reveal>
+                    <span class="contact-detail-label">EMAIL US</span>
+
+                    <a href="mailto:support@gram-saathi-wb.online">
+                        support@gram-saathi-wb.online
+                    </a>
+
+                    <div class="contact-divider"></div>
+
+                    <span class="contact-detail-label">OUR BELIEF</span>
+
+                    <p>
+                        Better access to information can help
+                        create stronger communities.
+                    </p>
+                </div>
 
             </div>
         </section>
@@ -464,38 +505,56 @@
 
     <!-- Footer -->
     <footer class="site-footer">
-        <div class="container footer-main">
+        <div class="container">
 
-            <a class="brand footer-brand" href="#">
-                <span class="brand-mark">⌂</span>
+            <div class="footer-main">
 
-                <span class="brand-copy">
-                    <strong>gram<span>saathi</span></strong>
-                    <small>YOUR VILLAGE. YOUR GROWTH.</small>
-                </span>
-            </a>
+                <div class="footer-brand-area">
+                    <a href="./index.html" class="brand footer-brand">
+                        <span class="brand-symbol">g.</span>
 
-            <p>
-                Bringing people, services and possibilities closer
-                — one village at a time.
-            </p>
+                        <span class="brand-name">
+                            gram<span>saathi</span>
+                            <small>YOUR VILLAGE. YOUR GROWTH.</small>
+                        </span>
+                    </a>
 
-            <div class="footer-links">
-                <a href="#about">About</a>
-                <a href="#services">Services</a>
-                <a href="#how-it-works">How It Works</a>
-                <a href="#contact">Contact</a>
+                    <p>
+                        Bringing people, information and possibilities
+                        closer to rural communities.
+                    </p>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Explore</h3>
+                    <a href="#about">About us</a>
+                    <a href="#services">Services</a>
+                    <a href="#how-it-works">How it works</a>
+                    <a href="#contact">Contact</a>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Account</h3>
+                    <a href="./pages/auth/login.html">Log in</a>
+                    <a href="./pages/auth/signup.html">Create an account</a>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Get in touch</h3>
+                    <a href="mailto:support@gram-saathi-wb.online">
+                        Email support
+                    </a>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <p>© <span id="currentYear">2026</span> Gram Saathi. All rights reserved.</p>
+                <p>Your Village. Your Growth.</p>
             </div>
 
         </div>
-
-        <div class="container footer-bottom">
-            <span>© 2026 Gram Saathi. All rights reserved.</span>
-            <span>Made with purpose for rural communities.</span>
-        </div>
     </footer>
-
-    <script src="./js/home-page/index.js" defer></script>
 
 </body>
 </html>

@@ -97,19 +97,27 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function statusBadge(status) {
-        const value = (status || "pending").toLowerCase();
+        const normalizedStatus = (status || "pending").toLowerCase();
 
-        let css = "review";
+        let badgeClass = "pending";
 
-        if (["approved", "resolved", "closed", "published"].includes(value)) {
-            css = "approved";
-        } else if (["pending", "open"].includes(value)) {
-            css = "pending";
+        if (["approved", "published", "resolved", "closed"].includes(normalizedStatus)) {
+            badgeClass = "approved";
+        } else if (normalizedStatus === "rejected") {
+            badgeClass = "rejected";
+        } else if (
+            ["in_progress", "under_review"].includes(normalizedStatus)
+        ) {
+            badgeClass = "in-progress";
+        } else if (["admin", "resident"].includes(normalizedStatus)) {
+            badgeClass = `role-${normalizedStatus}`;
         }
 
-        return `<span class="status ${css}">${escapeHTML(
-            value.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())
-        )}</span>`;
+        const label = normalizedStatus
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, letter => letter.toUpperCase());
+
+        return `<span class="status ${badgeClass}">${escapeHTML(label)}</span>`;
     }
 
     function setButtonLoading(button, loading, text) {
@@ -170,7 +178,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (error) throw error;
 
-        if (!profile || profile.role !== "admin") {
+        if (!profile) {
+            console.error("Admin profile not found for Auth UID:", user.id);
+
+            alert("Your Google account is authenticated, but its admin profile was not found.");
+            await supabase.auth.signOut();
+            redirectToLogin();
+            return false;
+        }
+
+        if (profile.role !== "admin") {
             alert("Access denied. Administrator privileges are required.");
             await supabase.auth.signOut();
             redirectToLogin();
@@ -269,9 +286,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 <td>${escapeHTML(person.full_name || "Not provided")}</td>
                 <td>${escapeHTML(person.email || "N/A")}</td>
                 <td>${escapeHTML(person.phone || "N/A")}</td>
-                <td>${statusBadge(person.role)}</td>
+                <td></td>
                 <td>${formatDate(person.created_at)}</td>
             `;
+
+            row.children[3].innerHTML = statusBadge(person.role);
 
             tbody.appendChild(row);
         });
@@ -296,6 +315,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 applicant_name,
                 applicant_phone,
                 application_details,
+                admin_message,
+                status_updated_at,
                 created_at
             `)
             .order("created_at", { ascending: false });
@@ -429,7 +450,11 @@ document.addEventListener("DOMContentLoaded", () => {
     $("applicationSearch")?.addEventListener("input", renderApplications);
     $("applicationStatusFilter")?.addEventListener("change", renderApplications);
 
-    // View application details
+    
+    // =========================================
+    // VIEW AND UPDATE APPLICATION DETAILS
+    // =========================================
+
     async function viewApplication(id) {
         const item = applications.find(app => app.id === id);
         if (!item) return;
@@ -437,17 +462,63 @@ document.addEventListener("DOMContentLoaded", () => {
         const panel = $("applicationDetailsPanel");
         const content = $("applicationDetailsContent");
 
+        if (!panel || !content) {
+            alert("Application details panel was not found.");
+            return;
+        }
+
         content.innerHTML = `
             <div class="admin-detail">
-                <p><strong>Application Number:</strong> ${escapeHTML(item.application_number)}</p>
-                <p><strong>Resident:</strong> ${escapeHTML(item.applicant_name || getResidentName(item.user_id))}</p>
-                <p><strong>Phone:</strong> ${escapeHTML(item.applicant_phone || "N/A")}</p>
-                <p><strong>Service:</strong> ${escapeHTML(item.service_name)}</p>
-                <p><strong>Submitted:</strong> ${formatDate(item.created_at)}</p>
-                <p><strong>Details:</strong> ${escapeHTML(item.application_details || "N/A")}</p>
-                <p><strong>Current Status:</strong> ${statusBadge(item.status)}</p>
 
-                <label for="applicationNewStatus">Update Status</label>
+                <div class="application-detail-header">
+                    <h3>Application Information</h3>
+                    <button type="button"
+                        class="btn-secondary"
+                        id="closeApplicationDetails">
+                        Close
+                    </button>
+                </div>
+
+                <p><strong>Application Number:</strong>
+                    ${escapeHTML(item.application_number || "N/A")}
+                </p>
+
+                <p><strong>Resident:</strong>
+                    ${escapeHTML(item.applicant_name || getResidentName(item.user_id))}
+                </p>
+
+                <p><strong>Phone:</strong>
+                    ${escapeHTML(item.applicant_phone || "N/A")}
+                </p>
+
+                <p><strong>Service:</strong>
+                    ${escapeHTML(item.service_name || "N/A")}
+                </p>
+
+                <p><strong>Submitted:</strong>
+                    ${formatDate(item.created_at)}
+                </p>
+
+                <p><strong>Application Details:</strong></p>
+
+                <div class="application-description">
+                    ${escapeHTML(item.application_details || "No details provided.")}
+                </div>
+
+                <p><strong>Current Status:</strong>
+                    ${statusBadge(item.status)}
+                </p>
+
+                <p><strong>Last Updated:</strong>
+                    ${formatDate(item.status_updated_at)}
+                </p>
+
+                <hr>
+
+                <h3>Update Application</h3>
+
+                <label for="applicationNewStatus">Application Status</label>
+
                 <select id="applicationNewStatus">
                     <option value="pending">Pending</option>
                     <option value="in_progress">In Progress</option>
@@ -455,41 +526,154 @@ document.addEventListener("DOMContentLoaded", () => {
                     <option value="rejected">Rejected</option>
                 </select>
 
-                <button class="btn-primary" id="updateApplicationStatus">
-                    Update Application
-                </button>
+                <label for="applicationAdminMessage">
+                    Message / Remarks for Resident
+                </label>
+
+                <textarea
+                    id="applicationAdminMessage"
+                    rows="5"
+                    placeholder="Enter an update, instructions, or rejection reason..."
+                ></textarea>
+
+                <p class="application-message-note">
+                    This message will be visible to the resident.
+                </p>
+
+                <div class="application-detail-actions">
+
+                    <button type="button"
+                        class="btn-primary"
+                        id="updateApplicationStatus">
+                        Save Changes
+                    </button>
+
+                    <button type="button"
+                        class="btn-secondary"
+                        id="cancelApplicationDetails">
+                        Cancel
+                    </button>
+
+                </div>
+
+                <p id="applicationUpdateMessage" hidden></p>
+
             </div>
         `;
 
         $("applicationNewStatus").value = item.status || "pending";
+        $("applicationAdminMessage").value = item.admin_message || "";
+
         panel.hidden = false;
 
-        $("updateApplicationStatus").addEventListener("click", async () => {
-            const newStatus = $("applicationNewStatus").value;
+        function closeDetails() {
+            panel.hidden = true;
+        }
 
-            if (!confirm(`Change application status to ${newStatus}?`)) return;
+        $("closeApplicationDetails").addEventListener("click", closeDetails);
+        $("cancelApplicationDetails").addEventListener("click", closeDetails);
+
+        $("updateApplicationStatus").addEventListener("click", async () => {
+
+            const newStatus = $("applicationNewStatus").value;
+            const newMessage = $("applicationAdminMessage").value.trim();
+
+            const statusChanged = newStatus !== item.status;
+            const messageChanged = newMessage !== (item.admin_message || "");
+
+            if (!statusChanged && !messageChanged) {
+                alert("No changes have been made.");
+                return;
+            }
+
+            if (
+                newStatus === "rejected" &&
+                !newMessage
+            ) {
+                alert("Please provide a reason before rejecting an application.");
+                $("applicationAdminMessage").focus();
+                return;
+            }
+
+            const confirmed = confirm(
+                `Save application changes?\n\nNew status: ${newStatus.replace("_", " ")}`
+            );
+
+            if (!confirmed) return;
+
+            const button = $("updateApplicationStatus");
+            const messageElement = $("applicationUpdateMessage");
+
+            setButtonLoading(button, true, "Save Changes");
 
             try {
+
                 const { error } = await supabase
                     .from("applications")
-                    .update({ status: newStatus })
+                    .update({
+                        status: newStatus,
+                        admin_message: newMessage || null,
+                        status_updated_at: new Date().toISOString()
+                    })
                     .eq("id", id);
 
                 if (error) throw error;
 
-                alert("Application status updated.");
+                // Notify the resident only when something changes.
+                const notificationTitle = "Application Updated";
+
+                const notificationMessage =
+                    `Your application ${item.application_number || ""} has been updated. ` +
+                    `New status: ${newStatus.replace("_", " ")}.` +
+                    (newMessage ? ` Message from administrator: ${newMessage}` : "");
+
+                const { error: notificationError } = await supabase
+                    .from("notifications")
+                    .insert({
+                        user_id: item.user_id,
+                        title: notificationTitle,
+                        message: notificationMessage,
+                        is_read: false
+                    });
+
                 await loadApplications();
 
-                panel.hidden = true;
+                if (notificationError) {
+                    logError("Application notification", notificationError);
+
+                    alert(
+                        "Application updated successfully, but the resident notification could not be sent: " +
+                        notificationError.message
+                    );
+                } else {
+                    alert("Application updated and resident notified successfully.");
+                }
+
+                closeDetails();
 
             } catch (error) {
+
                 logError("Application update", error);
-                alert("Unable to update application. Check admin database permissions.");
+
+                messageElement.hidden = false;
+                messageElement.textContent =
+                    error.message || "Unable to update application.";
+
+                messageElement.className = "profile-message error";
+
+            } finally {
+                if (button.isConnected) {
+                    setButtonLoading(button, false, "Save Changes");
+                }
             }
         });
 
-        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        panel.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
     }
+
 
     // =========================================
     // LOAD COMPLAINTS
@@ -498,12 +682,14 @@ document.addEventListener("DOMContentLoaded", () => {
     async function loadComplaints() {
         const { data, error } = await supabase
             .from("complaints")
-            .select("id, user_id, subject, description, status, created_at")
+            .select("id, tracking_id, user_id, subject, description, status, created_at")
             .order("created_at", { ascending: false });
 
         if (error) throw error;
 
         complaints = data || [];
+        console.log("ADMIN COMPLAINT DATA:", data);
+        console.log("TOTAL COMPLAINTS:", complaints.length);
 
         const openCount = complaints.filter(item =>
             ["open", "in_progress"].includes(item.status)
@@ -518,6 +704,7 @@ document.addEventListener("DOMContentLoaded", () => {
         renderComplaints();
     }
 
+    
     function renderComplaints() {
         const tbody = $("complaintsTableBody");
         if (!tbody) return;
@@ -527,6 +714,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const filtered = complaints.filter(item => {
             const matchesSearch =
+                (item.tracking_id || "").toLowerCase().includes(search) ||
                 (item.subject || "").toLowerCase().includes(search) ||
                 (item.description || "").toLowerCase().includes(search);
 
@@ -538,7 +726,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!filtered.length) {
             tbody.innerHTML = `
-                <tr><td colspan="5">No complaints found.</td></tr>
+                <tr><td colspan="6">No complaints found.</td></tr>
             `;
             return;
         }
@@ -547,6 +735,11 @@ document.addEventListener("DOMContentLoaded", () => {
             const row = document.createElement("tr");
 
             row.innerHTML = `
+                <td>
+                    <span class="complaint-tracking-id">
+                        ${escapeHTML(item.tracking_id || "N/A")}
+                    </span>
+                </td>
                 <td>${escapeHTML(item.subject || "N/A")}</td>
                 <td>${escapeHTML(getResidentName(item.user_id))}</td>
                 <td>${formatDate(item.created_at)}</td>
@@ -564,9 +757,11 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+
     $("complaintSearch")?.addEventListener("input", renderComplaints);
     $("complaintStatusFilter")?.addEventListener("change", renderComplaints);
 
+    
     async function viewComplaint(id) {
         const item = complaints.find(complaint => complaint.id === id);
         if (!item) return;
@@ -574,25 +769,76 @@ document.addEventListener("DOMContentLoaded", () => {
         const panel = $("complaintDetailsPanel");
         const content = $("complaintDetailsContent");
 
+        if (!panel || !content) return;
+
         content.innerHTML = `
-            <div class="admin-detail">
-                <p><strong>Subject:</strong> ${escapeHTML(item.subject)}</p>
-                <p><strong>Resident:</strong> ${escapeHTML(getResidentName(item.user_id))}</p>
-                <p><strong>Description:</strong> ${escapeHTML(item.description)}</p>
-                <p><strong>Date:</strong> ${formatDate(item.created_at)}</p>
-                <p><strong>Status:</strong> ${statusBadge(item.status)}</p>
+            <div class="admin-complaint-details">
 
-                <label for="complaintNewStatus">Update Status</label>
-                <select id="complaintNewStatus">
-                    <option value="open">Open</option>
-                    <option value="in_progress">In Progress</option>
-                    <option value="resolved">Resolved</option>
-                    <option value="closed">Closed</option>
-                </select>
+                <div class="complaint-details-header">
+                    <div>
+                        <span class="complaint-details-eyebrow">
+                            COMPLAINT INFORMATION
+                        </span>
+                        <h2>Complaint Details</h2>
+                        <p>Review and manage this resident complaint.</p>
+                    </div>
+                </div>
 
-                <button class="btn-primary" id="updateComplaintStatus">
-                    Update Complaint
-                </button>
+                <div class="complaint-tracking-card">
+                    <div>
+                        <span>COMPLAINT TRACKING ID</span>
+                        <strong>${escapeHTML(item.tracking_id || "N/A")}</strong>
+                    </div>
+                    <span class="complaint-tracking-icon">#</span>
+                </div>
+
+                <div class="complaint-details-grid">
+
+                    <div class="complaint-info-card">
+                        <span>Subject</span>
+                        <strong>${escapeHTML(item.subject || "N/A")}</strong>
+                    </div>
+
+                    <div class="complaint-info-card">
+                        <span>Resident</span>
+                        <strong>${escapeHTML(getResidentName(item.user_id))}</strong>
+                    </div>
+
+                    <div class="complaint-info-card">
+                        <span>Date Submitted</span>
+                        <strong>${formatDate(item.created_at)}</strong>
+                    </div>
+
+                    <div class="complaint-info-card">
+                        <span>Current Status</span>
+                        <strong>${statusBadge(item.status)}</strong>
+                    </div>
+
+                </div>
+
+                <div class="complaint-description-card">
+                    <h3>Complaint Description</h3>
+                    <p>${escapeHTML(item.description || "No description provided.")}</p>
+                </div>
+
+                <div class="complaint-update-card">
+                    <h3>Update Complaint Status</h3>
+                    <p>Choose the latest status for this complaint.</p>
+
+                    <label for="complaintNewStatus">New Status</label>
+
+                    <select id="complaintNewStatus">
+                        <option value="open">Open</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="resolved">Resolved</option>
+                        <option value="closed">Closed</option>
+                    </select>
+
+                    <button class="btn-primary" id="updateComplaintStatus">
+                        Update Complaint
+                    </button>
+                </div>
+
             </div>
         `;
 
@@ -625,6 +871,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         panel.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+
 
     // =========================================
     // GOVERNMENT SCHEMES
@@ -1049,8 +1296,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
 
-            $("currentPageTitle").textContent =
-                selected.dataset.title || "Dashboard";
+            if ($("currentPageTitle")) {
+                $("currentPageTitle").textContent =
+                    selected.dataset.title || "Dashboard";
+            }
 
             document.querySelector(".main-content")?.scrollTo({
                 top: 0,

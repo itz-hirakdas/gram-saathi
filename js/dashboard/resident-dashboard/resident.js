@@ -303,10 +303,20 @@ document.addEventListener("DOMContentLoaded", () => {
     // LOAD APPLICATIONS
     // =========================================
 
+    
     async function loadApplications(userId) {
         const { data, error } = await supabase
             .from("applications")
-            .select("id, application_number, service_name, status, created_at")
+            .select(`
+                id,
+                application_number,
+                service_name,
+                status,
+                application_details,
+                admin_message,
+                status_updated_at,
+                created_at
+            `)
             .eq("user_id", userId)
             .order("created_at", { ascending: false });
 
@@ -316,6 +326,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const applications = data || [];
+        
+        window._residentApplications = applications;
 
         const total = applications.length;
 
@@ -352,10 +364,21 @@ document.addEventListener("DOMContentLoaded", () => {
     // RENDER RECENT APPLICATIONS
     // =========================================
 
+    
     function renderApplications(applications) {
         const tbody = document.querySelector("#applications tbody");
 
         if (!tbody) return;
+
+        // Add the View heading if it does not already exist.
+        const headerRow = document.querySelector("#applications thead tr");
+
+        if (headerRow && !headerRow.querySelector(".application-view-heading")) {
+            const heading = document.createElement("th");
+            heading.className = "application-view-heading";
+            heading.textContent = "Details";
+            headerRow.appendChild(heading);
+        }
 
         tbody.replaceChildren();
 
@@ -363,9 +386,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const row = document.createElement("tr");
             const cell = document.createElement("td");
 
-            cell.colSpan = 4;
-            cell.textContent =
-                "You have not submitted any applications yet.";
+            cell.colSpan = 5;
+            cell.textContent = "You have not submitted any applications yet.";
             cell.style.textAlign = "center";
 
             row.appendChild(cell);
@@ -389,28 +411,167 @@ document.addEventListener("DOMContentLoaded", () => {
             const statusCell = document.createElement("td");
             const statusBadge = document.createElement("span");
 
-            const status = application.status || "pending";
+            const status = (application.status || "pending").toLowerCase();
 
             statusBadge.className = "status";
 
             if (status === "approved") {
                 statusBadge.classList.add("approved");
-            } else if (status === "pending") {
-                statusBadge.classList.add("pending");
+            } else if (status === "rejected") {
+                statusBadge.classList.add("rejected");
+            } else if (status === "in_progress" || status === "under_review") {
+                statusBadge.classList.add("in-progress");
             } else {
-                statusBadge.classList.add("review");
+                statusBadge.classList.add("pending");
             }
 
             statusBadge.textContent = status
-                .replace("_", " ")
+                .replace(/_/g, " ")
                 .replace(/\b\w/g, letter => letter.toUpperCase());
 
             statusCell.appendChild(statusBadge);
 
-            row.append(idCell, serviceCell, dateCell, statusCell);
+            const actionCell = document.createElement("td");
+
+            const viewButton = document.createElement("button");
+            viewButton.type = "button";
+            viewButton.className = "btn-secondary";
+            viewButton.textContent = "View";
+            viewButton.dataset.applicationId = application.id;
+            viewButton.addEventListener("click", () => {
+                console.log("VIEW BUTTON CLICKED:", application.id);
+                console.log("APPLICATION DATA:", window._residentApplications);
+                showApplicationDetails(application.id);
+            });
+
+            actionCell.appendChild(viewButton);
+
+            row.append(
+                idCell,
+                serviceCell,
+                dateCell,
+                statusCell,
+                actionCell
+            );
+
             tbody.appendChild(row);
         });
     }
+
+
+    
+    function showApplicationDetails(applicationId) {
+        const applications = window._residentApplications || [];
+
+        const application = applications.find(item =>
+            item.id === applicationId
+        );
+
+        if (!application) {
+            console.error("Application not found:", applicationId);
+            return;
+        }
+
+        const section = document.getElementById("applications");
+
+        if (!section) {
+            console.error("Applications section not found");
+            return;
+        }
+
+        // Create overlay if it does not exist
+        let overlay = document.getElementById("applicationDetailsOverlay");
+
+        if (!overlay) {
+            overlay = document.createElement("div");
+            overlay.id = "applicationDetailsOverlay";
+            overlay.hidden = true;
+            document.body.appendChild(overlay);
+        }
+
+        // Create popup if it does not exist
+        let panel = document.getElementById("residentApplicationDetails");
+
+        if (!panel) {
+            panel = document.createElement("div");
+            panel.id = "residentApplicationDetails";
+            panel.className = "content-panel";
+            panel.hidden = true;
+            section.appendChild(panel);
+        }
+
+        panel.replaceChildren();
+
+        function addDetail(label, value) {
+            const paragraph = document.createElement("p");
+            const strong = document.createElement("strong");
+
+            strong.textContent = label;
+
+            const span = document.createElement("span");
+            span.textContent = value || "Not provided";
+
+            paragraph.append(strong, span);
+            panel.appendChild(paragraph);
+        }
+
+        // Popup heading
+        const heading = document.createElement("h2");
+        heading.textContent = "Application Details";
+
+        const closeButton = document.createElement("button");
+        closeButton.type = "button";
+        closeButton.className = "btn-secondary";
+        closeButton.textContent = "✕ Close";
+
+        function closeDetails() {
+            panel.hidden = true;
+            overlay.hidden = true;
+        }
+
+        closeButton.addEventListener("click", closeDetails);
+        overlay.onclick = closeDetails;
+
+        panel.append(heading, closeButton);
+
+        // Application information
+        addDetail("Application Number", application.application_number);
+        addDetail("Service", application.service_name);
+        addDetail("Submitted", formatDate(application.created_at));
+        addDetail("Application Description", application.application_details);
+
+        addDetail(
+            "Current Status",
+            (application.status || "pending")
+                .replace(/_/g, " ")
+                .replace(/\b\w/g, letter => letter.toUpperCase())
+        );
+
+        addDetail(
+            "Last Updated",
+            formatDate(application.status_updated_at)
+        );
+
+        // Administrator message
+        const divider = document.createElement("hr");
+        panel.appendChild(divider);
+
+        const messageHeading = document.createElement("h3");
+        messageHeading.textContent = "Message from Administrator";
+
+        const message = document.createElement("p");
+        message.className = "application-admin-message";
+        message.textContent = application.admin_message ||
+            "No message or remarks have been provided by the administrator yet.";
+
+        panel.append(messageHeading, message);
+
+        // Show popup and blurred background
+        overlay.hidden = false;
+        panel.hidden = false;
+    }
+
+    
 
     // =========================================
     // LOAD COMPLAINTS
@@ -1021,12 +1182,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Load resident complaints
+
+    
     async function loadResidentComplaints() {
         if (!currentUserId || !complaintsTableBody) return;
 
         complaintsTableBody.innerHTML = `
             <tr>
-                <td colspan="4" style="text-align:center;">
+                <td colspan="6" style="text-align:center;">
                     Loading complaints...
                 </td>
             </tr>
@@ -1034,7 +1197,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const { data, error } = await supabase
             .from("complaints")
-            .select("id, subject, description, status, created_at")
+            .select("id, tracking_id, subject, description, status, created_at")
             .eq("user_id", currentUserId)
             .order("created_at", { ascending: false });
 
@@ -1043,7 +1206,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             complaintsTableBody.innerHTML = `
                 <tr>
-                    <td colspan="4" style="text-align:center;">
+                    <td colspan="6" style="text-align:center;">
                         Unable to load complaints.
                     </td>
                 </tr>
@@ -1051,13 +1214,14 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        window._residentComplaints = data || [];
         complaintsTableBody.replaceChildren();
 
         if (!data || data.length === 0) {
             const row = document.createElement("tr");
             const cell = document.createElement("td");
 
-            cell.colSpan = 4;
+            cell.colSpan = 6;
             cell.textContent = "You have not submitted any complaints yet.";
             cell.style.textAlign = "center";
 
@@ -1068,6 +1232,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         data.forEach(complaint => {
             const row = document.createElement("tr");
+
+            const trackingCell = document.createElement("td");
+            const trackingBadge = document.createElement("span");
+
+            trackingBadge.className = "complaint-tracking-id";
+            trackingBadge.textContent = complaint.tracking_id || "Generating...";
+            trackingCell.appendChild(trackingBadge);
 
             const subjectCell = document.createElement("td");
             subjectCell.textContent = complaint.subject || "N/A";
@@ -1094,15 +1265,142 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             badge.textContent = status
-                .replace("_", " ")
+                .replace(/_/g, " ")
                 .replace(/\b\w/g, letter => letter.toUpperCase());
 
             statusCell.appendChild(badge);
 
-            row.append(subjectCell, descriptionCell, dateCell, statusCell);
+            const actionCell = document.createElement("td");
+            const viewButton = document.createElement("button");
+
+            viewButton.type = "button";
+            viewButton.className = "btn-secondary";
+            viewButton.textContent = "View";
+
+            viewButton.addEventListener("click", () => {
+                showComplaintDetails(complaint.id);
+            });
+
+            actionCell.appendChild(viewButton);
+
+            row.append(
+                trackingCell,
+                subjectCell,
+                descriptionCell,
+                dateCell,
+                statusCell,
+                actionCell
+            );
+
             complaintsTableBody.appendChild(row);
         });
     }
+
+
+
+    function showComplaintDetails(complaintId) {
+        const complaints = window._residentComplaints || [];
+
+        const complaint = complaints.find(item =>
+            item.id === complaintId
+        );
+
+        if (!complaint) {
+            console.error("Complaint not found:", complaintId);
+            return;
+        }
+
+        const section = document.getElementById("complaints");
+
+        if (!section) return;
+
+        // Create unique overlay
+        let overlay = document.getElementById(
+            "residentComplaintDetailsOverlay"
+        );
+
+        if (!overlay) {
+            overlay = document.createElement("div");
+            overlay.id = "residentComplaintDetailsOverlay";
+            overlay.className = "resident-complaint-details-overlay";
+            overlay.hidden = true;
+            document.body.appendChild(overlay);
+        }
+
+        // Create unique details panel
+        let panel = document.getElementById(
+            "residentComplaintDetails"
+        );
+
+        if (!panel) {
+            panel = document.createElement("div");
+            panel.id = "residentComplaintDetails";
+            panel.className = "resident-complaint-details-panel content-panel";
+            panel.hidden = true;
+            section.appendChild(panel);
+        }
+
+        panel.replaceChildren();
+
+        // Heading
+        const heading = document.createElement("h2");
+        heading.textContent = "Complaint Details";
+
+        // Close button
+        const closeButton = document.createElement("button");
+        closeButton.type = "button";
+        closeButton.className = "btn-secondary";
+        closeButton.textContent = "✕ Close";
+
+        function closeDetails() {
+            panel.hidden = true;
+            overlay.hidden = true;
+        }
+
+        closeButton.addEventListener("click", closeDetails);
+
+        overlay.onclick = closeDetails;
+
+        // Detail rows
+        function addDetail(label, value) {
+            const wrapper = document.createElement("div");
+            wrapper.className = "complaint-detail-row";
+
+            const strong = document.createElement("strong");
+            strong.textContent = label;
+
+            const paragraph = document.createElement("p");
+            paragraph.textContent = value || "Not provided";
+
+            wrapper.append(strong, paragraph);
+            panel.appendChild(wrapper);
+        }
+
+        panel.append(heading, closeButton);
+
+        addDetail("Tracking ID", complaint.tracking_id);
+        addDetail("Subject", complaint.subject);
+        addDetail("Description", complaint.description);
+        addDetail("Date Submitted", formatDate(complaint.created_at));
+
+        addDetail(
+            "Current Status",
+            (complaint.status || "open")
+                .replace(/_/g, " ")
+                .replace(/\b\w/g, letter => letter.toUpperCase())
+        );
+
+        // Show popup
+        overlay.hidden = false;
+        panel.hidden = false;
+
+        panel.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+
+
 
     // Submit new complaint
     complaintForm?.addEventListener("submit", async event => {
@@ -1131,24 +1429,28 @@ document.addEventListener("DOMContentLoaded", () => {
         submitComplaintButton.textContent = "Submitting...";
 
         try {
-            const { error } = await supabase
+            const { data: newComplaint, error } = await supabase
                 .from("complaints")
                 .insert({
                     user_id: currentUserId,
                     subject,
                     description,
                     status: "open"
-                });
+                })
+                .select("tracking_id")
+                .single();
 
             if (error) {
                 logSupabaseError("Submit Complaint", error);
                 throw error;
             }
 
+            const trackingId = newComplaint?.tracking_id || "Not available";
+
             complaintForm.reset();
 
             showComplaintMessage(
-                "Your complaint has been submitted successfully!",
+                `Complaint submitted successfully! Your Tracking ID is ${trackingId}. Please save it for future reference.`,
                 true
             );
 

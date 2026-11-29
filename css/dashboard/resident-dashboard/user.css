@@ -2467,3 +2467,292 @@ tbody tr:last-child td {
         animation: none !important;
     }
 }
+
+/* =========================================
+   RESIDENT APPLICATION DETAILS
+========================================= */
+
+#residentApplicationDetails {
+    display: block;
+    width: 100%;
+    margin-top: 24px;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #e0e6e9;
+    border-radius: 12px;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 5;
+}
+
+#residentApplicationDetails[hidden] {
+    display: none !important;
+}
+
+#residentApplicationDetails h2 {
+    color: #176b43;
+    margin-bottom: 20px;
+}
+
+#residentApplicationDetails h3 {
+    color: #176b43;
+    margin-top: 20px;
+}
+
+#residentApplicationDetails p {
+    margin: 12px 0;
+    color: #202b36;
+    line-height: 1.6;
+}
+
+#residentApplicationDetails .application-admin-message {
+    padding: 16px;
+    background: #eaf5ee;
+    border-left: 4px solid #176b43;
+    border-radius: 6px;
+}
+
+#residentApplicationDetails button {
+    margin-bottom: 16px;
+}
+
+
+/* =========================================
+   APPLICATION STATUS COLORS
+========================================= */
+
+.status.pending {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffe08a;
+}
+
+.status.approved {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #a3d9b1;
+}
+
+.status.in-progress {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+    border: 1px solid #93c5fd;
+}
+
+.status.rejected {
+    background-color: #f8d7da;
+    color: #842029;
+    border: 1px solid #f1aeb5;
+}
+
+
+/* =================================
+   RESIDENT APPLICATION DETAILS
+   CENTERED POPUP MODAL
+================================= */
+
+#residentApplicationDetails {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: calc(100% - 40px);
+    max-width: 700px;
+    max-height: 85vh;
+    overflow-y: auto;
+
+    padding: 30px;
+    background: #ffffff;
+    border: 1px solid #cfe3d5;
+    border-top: 5px solid #176b43;
+    border-radius: 16px;
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+    box-sizing: border-box;
+    z-index: 1001;
+}
+
+#residentApplicationDetails[hidden] {
+    display: none !important;
+}
+
+#residentApplicationDetails h2 {
+    color: #176b43;
+    font-size: 23px;
+    margin: 0 0 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e0e9e3;
+}
+
+#residentApplicationDetails h3 {
+    color: #176b43;
+    margin-top: 25px;
+}
+
+#residentApplicationDetails > p {
+    padding: 15px;
+    margin: 12px 0;
+    background: #f8fbf9;
+    border: 1px solid #e0e9e3;
+    border-radius: 9px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+#residentApplicationDetails > p strong {
+    display: block;
+    color: #176b43;
+    margin-bottom: 5px;
+}
+
+#residentApplicationDetails .application-admin-message {
+    background: #eef7f0;
+    border: 1px solid #b8d9c3;
+    border-left: 5px solid #258052;
+    border-radius: 9px;
+    padding: 18px;
+    color: #34483c;
+    line-height: 1.7;
+}
+
+#residentApplicationDetails button {
+    margin-bottom: 15px;
+}
+
+#residentApplicationDetails hr {
+    border: none;
+    border-top: 1px solid #e0e9e3;
+    margin: 25px 0;
+}
+
+@media (max-width: 600px) {
+    #residentApplicationDetails {
+        width: calc(100% - 24px);
+        max-height: 90vh;
+        padding: 20px;
+    }
+}
+
+/* Blurred background overlay */
+
+#residentApplicationDetails::backdrop {
+    background: rgba(15, 30, 20, 0.45);
+    backdrop-filter: blur(5px);
+}
+
+#applicationDetailsOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 30, 20, 0.45);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    z-index: 1000;
+}
+
+#applicationDetailsOverlay[hidden] {
+    display: none !important;
+}
+
+.complaint-tracking-id {
+    display: inline-block;
+    padding: 6px 10px;
+    background: #e8f5ee;
+    color: #176b43;
+    border: 1px solid #b9dfc9;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   RESIDENT COMPLAINT DETAILS POPUP
+========================================= */
+
+.resident-complaint-details-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 9998;
+}
+
+.resident-complaint-details-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(620px, calc(100% - 32px));
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    z-index: 9999;
+}
+
+.resident-complaint-details-panel[hidden],
+.resident-complaint-details-overlay[hidden] {
+    display: none;
+}
+
+.resident-complaint-details-panel h2 {
+    margin: 0 0 22px;
+    color: #172b4d;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.resident-complaint-details-panel > button {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+
+.complaint-detail-row {
+    padding: 15px 0;
+    border-bottom: 1px solid #e8edf2;
+}
+
+.complaint-detail-row strong {
+    display: block;
+    margin-bottom: 7px;
+    color: #526174;
+    font-size: 13px;
+}
+
+.complaint-detail-row p {
+    margin: 0;
+    color: #1e293b;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.complaint-tracking-id {
+    display: inline-block;
+    padding: 6px 10px;
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .resident-complaint-details-panel {
+        padding: 22px 18px;
+        max-height: 90vh;
+    }
+
+    .resident-complaint-details-panel h2 {
+        padding-right: 65px;
+        font-size: 19px;
+    }
+}

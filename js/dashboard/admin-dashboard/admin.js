@@ -1,0 +1,1181 @@
+
+import { supabase } from "../../auth/supabase.js";
+
+document.addEventListener("DOMContentLoaded", () => {
+    "use strict";
+
+    // =========================================
+    // CONFIGURATION & STATE
+    // =========================================
+
+    const LOGIN_URL = "../../../pages/auth/login.html";
+
+    let currentUser = null;
+    let currentAdmin = null;
+    let redirecting = false;
+
+    let residents = [];
+    let applications = [];
+    let complaints = [];
+    let schemes = [];
+    let notices = [];
+
+    const $ = id => document.getElementById(id);
+
+    // =========================================
+    // HELPERS
+    // =========================================
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function formatDate(value) {
+        if (!value) return "N/A";
+
+        return new Date(value).toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+    function initials(name) {
+        return (name || "Admin")
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(word => word[0].toUpperCase())
+            .join("");
+    }
+
+    function showDashboardMessage(message, isError = false) {
+        const element = $("dashboardMessage");
+        if (!element) return;
+
+        element.hidden = false;
+        element.textContent = message;
+        element.className = isError
+            ? "dashboard-message error"
+            : "dashboard-message";
+    }
+
+    function hideDashboardMessage() {
+        const element = $("dashboardMessage");
+        if (element) element.hidden = true;
+    }
+
+    function showFormMessage(id, message, success = true) {
+        const element = $(id);
+        if (!element) return;
+
+        element.hidden = false;
+        element.textContent = message;
+        element.className = success
+            ? "profile-message success"
+            : "profile-message error";
+    }
+
+    function logError(section, error) {
+        console.error(`${section} error:`, {
+            message: error?.message,
+            details: error?.details,
+            hint: error?.hint,
+            code: error?.code
+        });
+    }
+
+    function setCount(id, value) {
+        const element = $(id);
+        if (element) element.textContent = value;
+    }
+
+    function statusBadge(status) {
+        const value = (status || "pending").toLowerCase();
+
+        let css = "review";
+
+        if (["approved", "resolved", "closed", "published"].includes(value)) {
+            css = "approved";
+        } else if (["pending", "open"].includes(value)) {
+            css = "pending";
+        }
+
+        return `<span class="status ${css}">${escapeHTML(
+            value.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())
+        )}</span>`;
+    }
+
+    function setButtonLoading(button, loading, text) {
+        if (!button) return;
+
+        button.disabled = loading;
+        button.textContent = loading ? "Please wait..." : text;
+    }
+
+    // =========================================
+    // DATE
+    // =========================================
+
+    if ($("currentDate")) {
+        $("currentDate").textContent = formatDate(new Date());
+    }
+
+    // =========================================
+    // AUTHENTICATION & ADMIN VERIFICATION
+    // =========================================
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+        (event, session) => {
+            if (event === "SIGNED_OUT" || !session) {
+                redirectToLogin();
+            }
+        }
+    );
+
+    function redirectToLogin() {
+        if (redirecting) return;
+
+        redirecting = true;
+        window.location.replace(LOGIN_URL);
+    }
+
+    async function verifyAdmin() {
+        const {
+            data: { user },
+            error: authError
+        } = await supabase.auth.getUser();
+
+        if (authError) throw authError;
+
+        if (!user) {
+            redirectToLogin();
+            return false;
+        }
+
+        const { data: profile, error } = await supabase
+            .from("profiles")
+            .select("id, full_name, email, phone, role")
+            .eq("id", user.id)
+            .maybeSingle();
+
+
+        
+
+        if (error) throw error;
+
+        if (!profile || profile.role !== "admin") {
+            alert("Access denied. Administrator privileges are required.");
+            await supabase.auth.signOut();
+            redirectToLogin();
+            return false;
+        }
+
+        currentUser = user;
+        currentAdmin = profile;
+
+        renderAdminProfile(profile);
+
+        return true;
+    }
+
+    function renderAdminProfile(profile) {
+        const name = profile.full_name || "Administrator";
+
+        document.querySelectorAll("[data-admin-name]").forEach(element => {
+            element.textContent = name;
+        });
+
+        document.querySelectorAll(".resident-initials").forEach(element => {
+            element.textContent = initials(name);
+        });
+
+        setCount("welcomeAdminName", name);
+
+        if ($("adminProfileName")) {
+            $("adminProfileName").textContent = name;
+        }
+
+        if ($("adminProfileEmail")) {
+            $("adminProfileEmail").textContent = profile.email || "Not provided";
+        }
+
+        if ($("adminProfilePhone")) {
+            $("adminProfilePhone").textContent = profile.phone || "Not provided";
+        }
+    }
+
+    // =========================================
+    // LOAD RESIDENTS
+    // =========================================
+
+    async function loadResidents() {
+        const { data, error } = await supabase
+            .from("profiles")
+            .select("id, full_name, email, phone, role, created_at")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        residents = data || [];
+
+        const residentAccounts = residents.filter(item =>
+            item.role === "resident"
+        );
+
+        setCount("totalResidents", residentAccounts.length);
+
+        renderResidents();
+        populateNotificationAudience(residentAccounts);
+    }
+
+    function renderResidents() {
+        const tbody = $("residentsTableBody");
+        if (!tbody) return;
+
+        const search = ($("residentSearch")?.value || "").toLowerCase();
+        const role = $("residentRoleFilter")?.value || "all";
+
+        const filtered = residents.filter(person => {
+            const matchesSearch =
+                (person.full_name || "").toLowerCase().includes(search) ||
+                (person.email || "").toLowerCase().includes(search);
+
+            const matchesRole =
+                role === "all" || person.role === role;
+
+            return matchesSearch && matchesRole;
+        });
+
+        tbody.replaceChildren();
+
+        if (!filtered.length) {
+            tbody.innerHTML = `
+                <tr><td colspan="5">No matching accounts found.</td></tr>
+            `;
+            return;
+        }
+
+        filtered.forEach(person => {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${escapeHTML(person.full_name || "Not provided")}</td>
+                <td>${escapeHTML(person.email || "N/A")}</td>
+                <td>${escapeHTML(person.phone || "N/A")}</td>
+                <td>${statusBadge(person.role)}</td>
+                <td>${formatDate(person.created_at)}</td>
+            `;
+
+            tbody.appendChild(row);
+        });
+    }
+
+    $("residentSearch")?.addEventListener("input", renderResidents);
+    $("residentRoleFilter")?.addEventListener("change", renderResidents);
+
+    // =========================================
+    // LOAD APPLICATIONS
+    // =========================================
+
+    async function loadApplications() {
+        const { data, error } = await supabase
+            .from("applications")
+            .select(`
+                id,
+                user_id,
+                application_number,
+                service_name,
+                status,
+                applicant_name,
+                applicant_phone,
+                application_details,
+                created_at
+            `)
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        applications = data || [];
+
+        const pending = applications.filter(item =>
+            item.status === "pending"
+        ).length;
+
+        setCount("totalApplications", applications.length);
+        setCount("pendingApplications", pending);
+        setCount("reportApproved", applications.filter(item =>
+            item.status === "approved"
+        ).length);
+        setCount("reportRejected", applications.filter(item =>
+            item.status === "rejected"
+        ).length);
+
+        renderApplications();
+        renderRecentApplications();
+        renderApplicationReport();
+    }
+
+    function getResidentName(userId) {
+        const person = residents.find(item => item.id === userId);
+        return person?.full_name || userId || "Unknown";
+    }
+
+    function renderApplications() {
+        const tbody = $("applicationsTableBody");
+        if (!tbody) return;
+
+        const search = ($("applicationSearch")?.value || "").toLowerCase();
+        const status = $("applicationStatusFilter")?.value || "all";
+
+        const filtered = applications.filter(item => {
+            const matchesSearch =
+                (item.application_number || "").toLowerCase().includes(search) ||
+                (item.service_name || "").toLowerCase().includes(search) ||
+                (item.applicant_name || "").toLowerCase().includes(search);
+
+            const matchesStatus =
+                status === "all" || item.status === status;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        tbody.replaceChildren();
+
+        if (!filtered.length) {
+            tbody.innerHTML = `
+                <tr><td colspan="6">No applications found.</td></tr>
+            `;
+            return;
+        }
+
+        filtered.forEach(item => {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${escapeHTML(item.application_number || "N/A")}</td>
+                <td>${escapeHTML(item.applicant_name || getResidentName(item.user_id))}</td>
+                <td>${escapeHTML(item.service_name || "N/A")}</td>
+                <td>${formatDate(item.created_at)}</td>
+                <td>${statusBadge(item.status)}</td>
+                <td>
+                    <button class="btn-secondary admin-action"
+                        data-action="view-application"
+                        data-id="${escapeHTML(item.id)}">
+                        View
+                    </button>
+                </td>
+            `;
+
+            tbody.appendChild(row);
+        });
+    }
+
+    function renderRecentApplications() {
+        const tbody = $("recentApplicationsBody");
+        if (!tbody) return;
+
+        tbody.replaceChildren();
+
+        const recent = applications.slice(0, 5);
+
+        if (!recent.length) {
+            tbody.innerHTML = `
+                <tr><td colspan="4">No applications available.</td></tr>
+            `;
+            return;
+        }
+
+        recent.forEach(item => {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${escapeHTML(item.application_number || "N/A")}</td>
+                <td>${escapeHTML(item.service_name || "N/A")}</td>
+                <td>${formatDate(item.created_at)}</td>
+                <td>${statusBadge(item.status)}</td>
+            `;
+
+            tbody.appendChild(row);
+        });
+    }
+
+    function renderApplicationReport() {
+        const container = $("applicationReport");
+        if (!container) return;
+
+        const statuses = ["pending", "in_progress", "approved", "rejected"];
+
+        container.innerHTML = statuses.map(status => {
+            const count = applications.filter(item =>
+                item.status === status
+            ).length;
+
+            return `
+                <div class="report-row">
+                    <span>${escapeHTML(status.replace("_", " ").toUpperCase())}</span>
+                    <strong>${count}</strong>
+                </div>
+            `;
+        }).join("");
+    }
+
+    $("applicationSearch")?.addEventListener("input", renderApplications);
+    $("applicationStatusFilter")?.addEventListener("change", renderApplications);
+
+    // View application details
+    async function viewApplication(id) {
+        const item = applications.find(app => app.id === id);
+        if (!item) return;
+
+        const panel = $("applicationDetailsPanel");
+        const content = $("applicationDetailsContent");
+
+        content.innerHTML = `
+            <div class="admin-detail">
+                <p><strong>Application Number:</strong> ${escapeHTML(item.application_number)}</p>
+                <p><strong>Resident:</strong> ${escapeHTML(item.applicant_name || getResidentName(item.user_id))}</p>
+                <p><strong>Phone:</strong> ${escapeHTML(item.applicant_phone || "N/A")}</p>
+                <p><strong>Service:</strong> ${escapeHTML(item.service_name)}</p>
+                <p><strong>Submitted:</strong> ${formatDate(item.created_at)}</p>
+                <p><strong>Details:</strong> ${escapeHTML(item.application_details || "N/A")}</p>
+                <p><strong>Current Status:</strong> ${statusBadge(item.status)}</p>
+
+                <label for="applicationNewStatus">Update Status</label>
+                <select id="applicationNewStatus">
+                    <option value="pending">Pending</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+
+                <button class="btn-primary" id="updateApplicationStatus">
+                    Update Application
+                </button>
+            </div>
+        `;
+
+        $("applicationNewStatus").value = item.status || "pending";
+        panel.hidden = false;
+
+        $("updateApplicationStatus").addEventListener("click", async () => {
+            const newStatus = $("applicationNewStatus").value;
+
+            if (!confirm(`Change application status to ${newStatus}?`)) return;
+
+            try {
+                const { error } = await supabase
+                    .from("applications")
+                    .update({ status: newStatus })
+                    .eq("id", id);
+
+                if (error) throw error;
+
+                alert("Application status updated.");
+                await loadApplications();
+
+                panel.hidden = true;
+
+            } catch (error) {
+                logError("Application update", error);
+                alert("Unable to update application. Check admin database permissions.");
+            }
+        });
+
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // =========================================
+    // LOAD COMPLAINTS
+    // =========================================
+
+    async function loadComplaints() {
+        const { data, error } = await supabase
+            .from("complaints")
+            .select("id, user_id, subject, description, status, created_at")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        complaints = data || [];
+
+        const openCount = complaints.filter(item =>
+            ["open", "in_progress"].includes(item.status)
+        ).length;
+
+        setCount("openComplaints", openCount);
+
+        setCount("reportResolved", complaints.filter(item =>
+            ["resolved", "closed"].includes(item.status)
+        ).length);
+
+        renderComplaints();
+    }
+
+    function renderComplaints() {
+        const tbody = $("complaintsTableBody");
+        if (!tbody) return;
+
+        const search = ($("complaintSearch")?.value || "").toLowerCase();
+        const status = $("complaintStatusFilter")?.value || "all";
+
+        const filtered = complaints.filter(item => {
+            const matchesSearch =
+                (item.subject || "").toLowerCase().includes(search) ||
+                (item.description || "").toLowerCase().includes(search);
+
+            return matchesSearch &&
+                (status === "all" || item.status === status);
+        });
+
+        tbody.replaceChildren();
+
+        if (!filtered.length) {
+            tbody.innerHTML = `
+                <tr><td colspan="5">No complaints found.</td></tr>
+            `;
+            return;
+        }
+
+        filtered.forEach(item => {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${escapeHTML(item.subject || "N/A")}</td>
+                <td>${escapeHTML(getResidentName(item.user_id))}</td>
+                <td>${formatDate(item.created_at)}</td>
+                <td>${statusBadge(item.status)}</td>
+                <td>
+                    <button class="btn-secondary admin-action"
+                        data-action="view-complaint"
+                        data-id="${escapeHTML(item.id)}">
+                        View
+                    </button>
+                </td>
+            `;
+
+            tbody.appendChild(row);
+        });
+    }
+
+    $("complaintSearch")?.addEventListener("input", renderComplaints);
+    $("complaintStatusFilter")?.addEventListener("change", renderComplaints);
+
+    async function viewComplaint(id) {
+        const item = complaints.find(complaint => complaint.id === id);
+        if (!item) return;
+
+        const panel = $("complaintDetailsPanel");
+        const content = $("complaintDetailsContent");
+
+        content.innerHTML = `
+            <div class="admin-detail">
+                <p><strong>Subject:</strong> ${escapeHTML(item.subject)}</p>
+                <p><strong>Resident:</strong> ${escapeHTML(getResidentName(item.user_id))}</p>
+                <p><strong>Description:</strong> ${escapeHTML(item.description)}</p>
+                <p><strong>Date:</strong> ${formatDate(item.created_at)}</p>
+                <p><strong>Status:</strong> ${statusBadge(item.status)}</p>
+
+                <label for="complaintNewStatus">Update Status</label>
+                <select id="complaintNewStatus">
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="closed">Closed</option>
+                </select>
+
+                <button class="btn-primary" id="updateComplaintStatus">
+                    Update Complaint
+                </button>
+            </div>
+        `;
+
+        $("complaintNewStatus").value = item.status || "open";
+        panel.hidden = false;
+
+        $("updateComplaintStatus").addEventListener("click", async () => {
+            const newStatus = $("complaintNewStatus").value;
+
+            if (!confirm(`Change complaint status to ${newStatus}?`)) return;
+
+            try {
+                const { error } = await supabase
+                    .from("complaints")
+                    .update({ status: newStatus })
+                    .eq("id", id);
+
+                if (error) throw error;
+
+                alert("Complaint status updated.");
+                await loadComplaints();
+
+                panel.hidden = true;
+
+            } catch (error) {
+                logError("Complaint update", error);
+                alert("Unable to update complaint. Check admin database permissions.");
+            }
+        });
+
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // =========================================
+    // GOVERNMENT SCHEMES
+    // =========================================
+
+    async function loadSchemes() {
+        const { data, error } = await supabase
+            .from("government_schemes")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        schemes = data || [];
+        renderSchemes();
+    }
+
+    function renderSchemes() {
+        const container = $("adminSchemesList");
+        if (!container) return;
+
+        if (!schemes.length) {
+            container.textContent = "No schemes found.";
+            return;
+        }
+
+        container.innerHTML = schemes.map(item => `
+            <div class="admin-list-item">
+                <div>
+                    <h3>${escapeHTML(item.title)}</h3>
+                    <p>${escapeHTML(item.category || "General")}</p>
+                    ${statusBadge(item.published ? "published" : "unpublished")}
+                </div>
+
+                <div class="admin-item-actions">
+                    <button class="btn-secondary admin-action"
+                        data-action="edit-scheme"
+                        data-id="${escapeHTML(item.id)}">Edit</button>
+
+                    <button class="btn-secondary admin-action"
+                        data-action="delete-scheme"
+                        data-id="${escapeHTML(item.id)}">Delete</button>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    function resetSchemeForm() {
+        $("schemeForm")?.reset();
+        $("schemeId").value = "";
+        $("saveSchemeButton").textContent = "Save Scheme";
+        $("cancelSchemeEdit").hidden = true;
+    }
+
+    $("schemeForm")?.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const id = $("schemeId").value;
+
+        const payload = {
+            title: $("schemeTitle").value.trim(),
+            category: $("schemeCategory").value.trim(),
+            description: $("schemeDescription").value.trim(),
+            eligibility: $("schemeEligibility").value.trim(),
+            benefits: $("schemeBenefits").value.trim(),
+            documents_required: $("schemeDocuments").value.trim(),
+            application_link: $("schemeLink").value.trim() || null,
+            published: $("schemePublished").checked
+        };
+
+        if (!payload.title || !payload.category || !payload.description) {
+            showFormMessage("schemeMessage", "Please complete the required fields.", false);
+            return;
+        }
+
+        const button = $("saveSchemeButton");
+        setButtonLoading(button, true);
+
+        try {
+            let result;
+
+            if (id) {
+                result = await supabase
+                    .from("government_schemes")
+                    .update(payload)
+                    .eq("id", id);
+            } else {
+                result = await supabase
+                    .from("government_schemes")
+                    .insert(payload);
+            }
+
+            if (result.error) throw result.error;
+
+            showFormMessage("schemeMessage", "Scheme saved successfully.");
+            resetSchemeForm();
+            await loadSchemes();
+
+        } catch (error) {
+            logError("Save scheme", error);
+            showFormMessage("schemeMessage", error.message || "Unable to save scheme.", false);
+        } finally {
+            setButtonLoading(button, false, "Save Scheme");
+        }
+    });
+
+    $("cancelSchemeEdit")?.addEventListener("click", resetSchemeForm);
+
+    function editScheme(id) {
+        const item = schemes.find(scheme => scheme.id === id);
+        if (!item) return;
+
+        $("schemeId").value = item.id;
+        $("schemeTitle").value = item.title || "";
+        $("schemeCategory").value = item.category || "";
+        $("schemeDescription").value = item.description || "";
+        $("schemeEligibility").value = item.eligibility || "";
+        $("schemeBenefits").value = item.benefits || "";
+        $("schemeDocuments").value = item.documents_required || "";
+        $("schemeLink").value = item.application_link || "";
+        $("schemePublished").checked = Boolean(item.published);
+
+        $("saveSchemeButton").textContent = "Update Scheme";
+        $("cancelSchemeEdit").hidden = false;
+
+        $("schemeForm").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function deleteScheme(id) {
+        if (!confirm("Are you sure you want to delete this scheme?")) return;
+
+        const { error } = await supabase
+            .from("government_schemes")
+            .delete()
+            .eq("id", id);
+
+        if (error) throw error;
+
+        await loadSchemes();
+    }
+
+    // =========================================
+    // NOTICE MANAGEMENT
+    // =========================================
+
+    async function loadNotices() {
+        const { data, error } = await supabase
+            .from("notices")
+            .select("id, title, description, published, created_at")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        notices = data || [];
+        renderNotices();
+    }
+
+    function renderNotices() {
+        const container = $("adminNoticesList");
+        if (!container) return;
+
+        if (!notices.length) {
+            container.textContent = "No notices found.";
+            return;
+        }
+
+        container.innerHTML = notices.map(item => `
+            <div class="admin-list-item">
+                <div>
+                    <h3>${escapeHTML(item.title)}</h3>
+                    <p>${escapeHTML(item.description)}</p>
+                    <small>${formatDate(item.created_at)}</small>
+                    <div>${statusBadge(item.published ? "published" : "unpublished")}</div>
+                </div>
+
+                <div class="admin-item-actions">
+                    <button class="btn-secondary admin-action"
+                        data-action="edit-notice"
+                        data-id="${escapeHTML(item.id)}">Edit</button>
+
+                    <button class="btn-secondary admin-action"
+                        data-action="delete-notice"
+                        data-id="${escapeHTML(item.id)}">Delete</button>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    function resetNoticeForm() {
+        $("noticeForm")?.reset();
+        $("noticeId").value = "";
+        $("saveNoticeButton").textContent = "Publish Notice";
+        $("cancelNoticeEdit").hidden = true;
+    }
+
+    $("noticeForm")?.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const id = $("noticeId").value;
+
+        const payload = {
+            title: $("noticeTitle").value.trim(),
+            description: $("noticeDescription").value.trim(),
+            published: $("noticePublished").checked
+        };
+
+        if (!payload.title || !payload.description) {
+            showFormMessage("noticeMessage", "Please complete all fields.", false);
+            return;
+        }
+
+        const button = $("saveNoticeButton");
+        setButtonLoading(button, true);
+
+        try {
+            let result;
+
+            if (id) {
+                result = await supabase
+                    .from("notices")
+                    .update(payload)
+                    .eq("id", id);
+            } else {
+                result = await supabase
+                    .from("notices")
+                    .insert(payload);
+            }
+
+            if (result.error) throw result.error;
+
+            showFormMessage("noticeMessage", "Notice saved successfully.");
+            resetNoticeForm();
+            await loadNotices();
+
+        } catch (error) {
+            logError("Save notice", error);
+            showFormMessage("noticeMessage", error.message || "Unable to save notice.", false);
+        } finally {
+            setButtonLoading(button, false, "Publish Notice");
+        }
+    });
+
+    $("cancelNoticeEdit")?.addEventListener("click", resetNoticeForm);
+
+    function editNotice(id) {
+        const item = notices.find(notice => notice.id === id);
+        if (!item) return;
+
+        $("noticeId").value = item.id;
+        $("noticeTitle").value = item.title || "";
+        $("noticeDescription").value = item.description || "";
+        $("noticePublished").checked = Boolean(item.published);
+
+        $("saveNoticeButton").textContent = "Update Notice";
+        $("cancelNoticeEdit").hidden = false;
+
+        $("noticeForm").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function deleteNotice(id) {
+        if (!confirm("Are you sure you want to delete this notice?")) return;
+
+        const { error } = await supabase
+            .from("notices")
+            .delete()
+            .eq("id", id);
+
+        if (error) throw error;
+
+        await loadNotices();
+    }
+
+    // =========================================
+    // SEND NOTIFICATIONS
+    // =========================================
+
+    function populateNotificationAudience(residentAccounts) {
+        const select = $("notificationAudience");
+        if (!select) return;
+
+        const currentValue = select.value;
+
+        select.innerHTML = `<option value="all">All Residents</option>`;
+
+        residentAccounts.forEach(person => {
+            const option = document.createElement("option");
+            option.value = person.id;
+            option.textContent = person.full_name || person.email || person.id;
+            select.appendChild(option);
+        });
+
+        if ([...select.options].some(option => option.value === currentValue)) {
+            select.value = currentValue;
+        }
+    }
+
+    $("adminNotificationForm")?.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const title = $("notificationTitle").value.trim();
+        const message = $("notificationMessage").value.trim();
+        const audience = $("notificationAudience").value;
+
+        if (!title || !message) {
+            showFormMessage("adminNotificationMessage", "Enter a title and message.", false);
+            return;
+        }
+
+        const recipients = audience === "all"
+            ? residents.filter(person => person.role === "resident").map(person => person.id)
+            : [audience];
+
+        if (!recipients.length) {
+            showFormMessage("adminNotificationMessage", "No resident accounts found.", false);
+            return;
+        }
+
+        const button = $("sendNotificationButton");
+        setButtonLoading(button, true);
+
+        try {
+            const rows = recipients.map(userId => ({
+                user_id: userId,
+                title,
+                message,
+                is_read: false
+            }));
+
+            const { error } = await supabase
+                .from("notifications")
+                .insert(rows);
+
+            if (error) throw error;
+
+            $("adminNotificationForm").reset();
+
+            showFormMessage(
+                "adminNotificationMessage",
+                `Notification sent to ${recipients.length} resident account(s).`
+            );
+
+        } catch (error) {
+            logError("Send notification", error);
+            showFormMessage(
+                "adminNotificationMessage",
+                error.message || "Unable to send notification.",
+                false
+            );
+        } finally {
+            setButtonLoading(button, false, "Send Notification");
+        }
+    });
+
+    // =========================================
+    // ADMIN ACTIONS
+    // =========================================
+
+    document.addEventListener("click", async event => {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+
+        const action = button.dataset.action;
+        const id = button.dataset.id;
+
+        try {
+            if (action === "view-application") {
+                viewApplication(id);
+            }
+
+            if (action === "view-complaint") {
+                viewComplaint(id);
+            }
+
+            if (action === "edit-scheme") {
+                editScheme(id);
+            }
+
+            if (action === "delete-scheme") {
+                await deleteScheme(id);
+            }
+
+            if (action === "edit-notice") {
+                editNotice(id);
+            }
+
+            if (action === "delete-notice") {
+                await deleteNotice(id);
+            }
+
+        } catch (error) {
+            logError("Admin action", error);
+            alert(error.message || "This action could not be completed.");
+        }
+    });
+
+    // =========================================
+    // PAGE NAVIGATION
+    // =========================================
+
+    function initializeNavigation() {
+        const pageViews = document.querySelectorAll(".page-view");
+        const navLinks = document.querySelectorAll(".nav-link[data-page]");
+
+        function showPage(pageId) {
+            const selected = $(pageId);
+
+            if (!selected || !selected.classList.contains("page-view")) return;
+
+            pageViews.forEach(page => {
+                page.classList.toggle("active", page.id === pageId);
+            });
+
+            navLinks.forEach(link => {
+                const active = link.dataset.page === pageId;
+
+                link.classList.toggle("active", active);
+
+                if (active) {
+                    link.setAttribute("aria-current", "page");
+                } else {
+                    link.removeAttribute("aria-current");
+                }
+            });
+
+            $("currentPageTitle").textContent =
+                selected.dataset.title || "Dashboard";
+
+            document.querySelector(".main-content")?.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+
+        document.addEventListener("click", event => {
+            const link = event.target.closest('a[href^="#"]');
+            if (!link) return;
+
+            const pageId = link.getAttribute("href").substring(1);
+            const target = $(pageId);
+
+            if (!target?.classList.contains("page-view")) return;
+
+            event.preventDefault();
+
+            if (window.location.hash === `#${pageId}`) {
+                showPage(pageId);
+            } else {
+                window.location.hash = pageId;
+            }
+        });
+
+        window.addEventListener("hashchange", () => {
+            showPage(window.location.hash.substring(1) || "dashboard");
+        });
+
+        let initialPage = window.location.hash.substring(1);
+
+        if (!initialPage || !$(initialPage)?.classList.contains("page-view")) {
+            initialPage = "dashboard";
+            history.replaceState(null, "", "#dashboard");
+        }
+
+        showPage(initialPage);
+    }
+
+    // =========================================
+    // LOGOUT
+    // =========================================
+
+    $("logoutButton")?.addEventListener("click", async event => {
+        event.preventDefault();
+
+        if (redirecting) return;
+
+        const button = $("logoutButton");
+        button.style.pointerEvents = "none";
+
+        try {
+            const { error } = await supabase.auth.signOut();
+
+            if (error) throw error;
+
+            redirectToLogin();
+
+        } catch (error) {
+            logError("Logout", error);
+            button.style.pointerEvents = "auto";
+            alert("Unable to log out. Please try again.");
+        }
+    });
+
+    // =========================================
+    // INITIALIZE DASHBOARD
+    // =========================================
+
+    async function initializeDashboard() {
+        try {
+            showDashboardMessage("Verifying administrator account...");
+
+            const authorized = await verifyAdmin();
+
+            if (!authorized) return;
+
+            showDashboardMessage("Loading administrative data...");
+
+            const tasks = [
+                ["Residents", loadResidents()],
+                ["Applications", loadApplications()],
+                ["Complaints", loadComplaints()],
+                ["Government Schemes", loadSchemes()],
+                ["Notices", loadNotices()]
+            ];
+
+            const results = await Promise.allSettled(
+                tasks.map(([, promise]) => promise)
+            );
+
+            const failed = [];
+
+            results.forEach((result, index) => {
+                if (result.status === "rejected") {
+                    logError(tasks[index][0], result.reason);
+                    failed.push(tasks[index][0]);
+                }
+            });
+
+            if (failed.length) {
+                showDashboardMessage(
+                    `Some sections could not load: ${failed.join(", ")}. Check Supabase permissions.`,
+                    true
+                );
+            } else {
+                hideDashboardMessage();
+                console.log("Gram Saathi Admin Dashboard loaded.");
+            }
+
+        } catch (error) {
+            logError("Admin dashboard initialization", error);
+
+            showDashboardMessage(
+                error.message || "Unable to initialize the admin dashboard.",
+                true
+            );
+        }
+    }
+
+    initializeNavigation();
+    initializeDashboard();
+
+    window.addEventListener("pagehide", () => {
+        authListener.subscription.unsubscribe();
+    });
+
+});

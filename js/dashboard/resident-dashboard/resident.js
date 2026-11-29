@@ -4,6 +4,64 @@ import { supabase } from "../../auth/supabase.js";
 document.addEventListener("DOMContentLoaded", () => {
     "use strict";
 
+
+    // =========================================
+    // MOBILE SIDEBAR NAVIGATION
+    // =========================================
+
+    const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+    const residentSidebar = document.getElementById("residentSidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+    function openMobileMenu() {
+        if (!mobileMenuToggle || !residentSidebar || !sidebarOverlay) return;
+
+        residentSidebar.classList.add("mobile-open");
+        sidebarOverlay.classList.add("active");
+        document.body.classList.add("sidebar-menu-open");
+
+        mobileMenuToggle.setAttribute("aria-expanded", "true");
+        mobileMenuToggle.setAttribute("aria-label", "Close navigation menu");
+
+        mobileMenuToggle.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+    }
+
+    function closeMobileMenu() {
+        if (!mobileMenuToggle || !residentSidebar || !sidebarOverlay) return;
+
+        residentSidebar.classList.remove("mobile-open");
+        sidebarOverlay.classList.remove("active");
+        document.body.classList.remove("sidebar-menu-open");
+
+        mobileMenuToggle.setAttribute("aria-expanded", "false");
+        mobileMenuToggle.setAttribute("aria-label", "Open navigation menu");
+
+        mobileMenuToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+    }
+
+    mobileMenuToggle?.addEventListener("click", () => {
+        const isOpen = residentSidebar?.classList.contains("mobile-open");
+
+        if (isOpen) {
+            closeMobileMenu();
+        } else {
+            openMobileMenu();
+        }
+    });
+
+    sidebarOverlay?.addEventListener("click", closeMobileMenu);
+
+    residentSidebar?.querySelectorAll(".nav-link").forEach(link => {
+        link.addEventListener("click", closeMobileMenu);
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeMobileMenu();
+        }
+    });
+
+
     const logoutButton = document.getElementById("logoutButton");
     const dashboardMessage = document.getElementById("dashboardMessage");
 

@@ -2756,3 +2756,108 @@ tbody tr:last-child td {
         font-size: 19px;
     }
 }
+
+
+/* =========================================
+   GRAM SAATHI - MOBILE SIDEBAR NAVIGATION
+========================================= */
+
+.mobile-menu-toggle {
+    display: none;
+}
+
+.sidebar-overlay {
+    display: none;
+}
+
+@media (max-width: 768px) {
+
+    .mobile-menu-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #176b43;
+        font-size: 19px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .top-header {
+        gap: 12px;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(290px, 85vw);
+        height: 100dvh;
+        z-index: 1001;
+        overflow-y: auto;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+    .sidebar-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.5);
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .sidebar-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    body.sidebar-menu-open {
+        overflow: hidden;
+    }
+}
+
+
+/* =========================================
+   FIX: SHOW NAVIGATION INSIDE MOBILE SIDEBAR
+========================================= */
+
+@media (max-width: 768px) {
+
+    .sidebar .sidebar-divider {
+        display: block;
+    }
+
+    .sidebar .sidebar-section-title {
+        display: block;
+    }
+
+    .sidebar .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sidebar .sidebar-bottom {
+        display: block;
+    }
+}
+

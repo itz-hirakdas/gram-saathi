@@ -22,9 +22,11 @@
 <body>
 
 <div class="dashboard-layout">
+    <!-- MOBILE SIDEBAR OVERLAY -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="residentSidebar">
 
         <div class="sidebar-brand">
             <div class="brand-icon">
@@ -121,10 +123,21 @@
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
+        
         <!-- TOP HEADER -->
         <header class="top-header">
 
             <div class="header-left">
+
+                <button type="button"
+                    class="mobile-menu-toggle"
+                    id="mobileMenuToggle"
+                    aria-label="Open navigation menu"
+                    aria-controls="residentSidebar"
+                    aria-expanded="false">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
                 <div class="breadcrumb">
                     <span>Resident Portal</span>
                     <i class="fa-solid fa-chevron-right"></i>

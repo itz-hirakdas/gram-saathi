@@ -41,6 +41,11 @@
                 <span>Residents</span>
             </a>
 
+            <a href="#officers" class="nav-link" data-page="officers">
+                <i class="fa-solid fa-user-tie"></i>
+                <span>Officer Management</span>
+            </a>
+
             <a href="#applications" class="nav-link" data-page="applications">
                 <i class="fa-solid fa-file-circle-check"></i>
                 <span>Applications</span>
@@ -284,6 +289,123 @@
                 </div>
 
             </section>
+
+
+
+            <!-- =====================================
+                OFFICER MANAGEMENT
+            ====================================== -->
+            <section class="page-view" id="officers" data-title="Officer Management">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Officer Management</h2>
+                        <p>Create officers and assign their administrative jurisdictions.</p>
+                    </div>
+                </div>
+
+                <div class="content-panel">
+                    <h2>Create New Officer</h2>
+
+                    <form id="officerForm">
+
+                        <div class="form-group">
+                            <label for="officerFullName">Full Name</label>
+                            <input type="text" id="officerFullName" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="officerEmail">Email Address</label>
+                            <input type="email" id="officerEmail" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="officerPhone">Phone Number</label>
+                            <input type="tel" id="officerPhone" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="officerPassword">Initial Password</label>
+                            <input type="password" id="officerPassword"
+                                minlength="8" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="officerLevel">Officer Level</label>
+                            <select id="officerLevel" required>
+                                <option value="">Select Officer Level</option>
+                                <option value="gp">Gram Panchayat Officer</option>
+                                <option value="block">Block Officer</option>
+                                <option value="district">District Officer</option>
+                                <option value="state">State Officer</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="officerState">State</label>
+                            <select id="officerState" required>
+                                <option value="West Bengal" selected>West Bengal</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="officerDistrictGroup" hidden>
+                            <label for="officerDistrict">District</label>
+                            <select id="officerDistrict" required disabled>
+                                <option value="">Select District</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="officerBlockGroup" hidden>
+                            <label for="officerBlock">Block</label>
+                            <select id="officerBlock" required disabled>
+                                <option value="">Select Block</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="officerGPGroup" hidden>
+                            <label for="officerGP">Gram Panchayat</label>
+                            <select id="officerGP" required disabled>
+                                <option value="">Select Gram Panchayat</option>
+                            </select>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" id="createOfficerButton"
+                                class="btn-primary">
+                                Create Officer Account
+                            </button>
+                        </div>
+
+                        <p id="officerMessage" hidden></p>
+
+                    </form>
+                </div>
+
+                <div class="content-panel">
+                    <h2>Registered Officers</h2>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Officer Level</th>
+                                    <th>Jurisdiction</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="officersTableBody">
+                                <tr>
+                                    <td colspan="4">Loading officers...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
 
             <!-- =====================================
                  APPLICATION MANAGEMENT

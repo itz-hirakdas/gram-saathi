@@ -13,10 +13,11 @@ let loginInProgress = false;
 const dashboardRoutes = {
     resident: "../dashboard/resident-dashboard/user.html",
     admin: "../dashboard/admin-dashboard/admin.html",
-    gp_officer: "../dashboard/officer-dashboard/officer.html",
-    block_officer: "../dashboard/officer-dashboard/officer.html",
-    district_officer: "../dashboard/officer-dashboard/officer.html",
-    state_officer: "../dashboard/officer-dashboard/officer.html"
+
+    gp_officer: "../dashboard/gp-dashboard/gp.html",
+    block_officer: "../dashboard/block-dashboard/block.html",
+    district_officer: "../dashboard/district-dashboard/district.html",
+    state_officer: "../dashboard/state-dashboard/state.html"
 };
 
 function showMessage(message, type = "error") {

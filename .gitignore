@@ -1,0 +1,16 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# VS Code workspace settings
+.vscode/
+
+# Supabase temporary files
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+supabase/.env.*

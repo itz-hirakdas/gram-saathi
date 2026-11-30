@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#176b43">
+
+    <title>Block Officer Dashboard | Gram Saathi</title>
+
+    <link rel="stylesheet" href="../../../css/dashboard/block-dashboard/block.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar" id="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-landmark"></i>
+                </div>
+                <div>
+                    <h2>Gram Saathi</h2>
+                    <span>Government Portal</span>
+                </div>
+            </div>
+
+            <div class="officer-card">
+                <div class="officer-avatar">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div>
+                    <h3 id="officerName">Loading...</h3>
+                    <p>Block Development Officer</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <p class="nav-heading">WORKSPACE</p>
+
+                <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="#applications" class="nav-link" data-section="applications">
+                    <i class="fa-solid fa-file-lines"></i>
+                    <span>Applications</span>
+                </a>
+
+                <a href="#complaints" class="nav-link" data-section="complaints">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>Complaints</span>
+                </a>
+
+                <a href="#residents" class="nav-link" data-section="residents">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Residents</span>
+                </a>
+
+                <a href="#gram-panchayats" class="nav-link" data-section="gram-panchayats">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span>Gram Panchayats</span>
+                </a>
+
+                <a href="#notices" class="nav-link" data-section="notices">
+                    <i class="fa-solid fa-bullhorn"></i>
+                    <span>Notices</span>
+                </a>
+
+                <p class="nav-heading">ACCOUNT</p>
+
+                <a href="#profile" class="nav-link" data-section="profile">
+                    <i class="fa-solid fa-user"></i>
+                    <span>My Profile</span>
+                </a>
+
+                <button type="button" class="nav-link logout-link" id="logoutButton">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="status-dot"></span>
+                Official Block Workspace
+            </div>
+
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+
+                    <div>
+                        <h1 id="pageTitle">Dashboard</h1>
+                        <p>Block Administration</p>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <span id="currentDate"></span>
+                    <div class="topbar-avatar">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                </div>
+            </header>
+
+            <div class="page-content">
+
+                <!-- DASHBOARD -->
+
+                <section class="dashboard-section active" id="dashboardSection">
+
+                    <div class="welcome-banner">
+                        <div>
+                            <span class="welcome-label">BLOCK OFFICER WORKSPACE</span>
+                            <h2>Welcome, <span id="welcomeName">Officer</span></h2>
+                            <p>Monitor public services, applications and complaints across your assigned Block.</p>
+                        </div>
+
+                        <div class="welcome-icon">
+                            <i class="fa-solid fa-building-columns"></i>
+                        </div>
+                    </div>
+
+                    <div class="jurisdiction-card">
+                        <div class="jurisdiction-heading">
+                            <i class="fa-solid fa-location-dot"></i>
+                            Your Assigned Jurisdiction
+                        </div>
+
+                        <div class="jurisdiction-grid">
+                            <div>
+                                <span>State</span>
+                                <strong id="officerState">Loading...</strong>
+                            </div>
+
+                            <div>
+                                <span>District</span>
+                                <strong id="officerDistrict">Loading...</strong>
+                            </div>
+
+                            <div>
+                                <span>Block</span>
+                                <strong id="officerBlock">Loading...</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+
+                        <div class="stat-card">
+                            <div class="stat-icon green">
+                                <i class="fa-solid fa-file-circle-check"></i>
+                            </div>
+                            <div>
+                                <span>Total Applications</span>
+                                <h3 id="totalApplications">0</h3>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon orange">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                            <div>
+                                <span>Pending Applications</span>
+                                <h3 id="pendingApplications">0</h3>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon blue">
+                                <i class="fa-solid fa-comments"></i>
+                            </div>
+                            <div>
+                                <span>Total Complaints</span>
+                                <h3 id="totalComplaints">0</h3>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon red">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <div>
+                                <span>Open Complaints</span>
+                                <h3 id="openComplaints">0</h3>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="content-card">
+                        <div class="card-heading">
+                            <div>
+                                <h3>Recent Applications</h3>
+                                <p>Latest applications in your assigned Block</p>
+                            </div>
+
+                            <button class="text-button" data-open-section="applications">
+                                View All <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Application No.</th>
+                                        <th>Applicant</th>
+                                        <th>Service</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="recentApplicationsTable">
+                                    <tr>
+                                        <td colspan="5" class="empty-state">Loading applications...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- APPLICATIONS -->
+
+                <section class="dashboard-section" id="applicationsSection">
+                    <div class="section-intro">
+                        <h2>Applications Management</h2>
+                        <p>Review applications submitted by residents across your assigned Block.</p>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="card-heading">
+                            <div>
+                                <h3>All Applications</h3>
+                                <p>Application records</p>
+                            </div>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Application No.</th>
+                                        <th>Applicant</th>
+                                        <th>Service</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="applicationsTable">
+                                    <tr>
+                                        <td colspan="5" class="empty-state">Loading applications...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- COMPLAINTS -->
+
+                <section class="dashboard-section" id="complaintsSection">
+                    <div class="section-intro">
+                        <h2>Complaints Management</h2>
+                        <p>Monitor complaints submitted by residents across your Block.</p>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="card-heading">
+                            <div>
+                                <h3>All Complaints</h3>
+                                <p>Complaint records</p>
+                            </div>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Tracking ID</th>
+                                        <th>Subject</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="complaintsTable">
+                                    <tr>
+                                        <td colspan="4" class="empty-state">Loading complaints...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- RESIDENTS -->
+
+                <section class="dashboard-section" id="residentsSection">
+                    <div class="section-intro">
+                        <h2>Resident Directory</h2>
+                        <p>Residents registered across your assigned Block.</p>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="card-heading">
+                            <div>
+                                <h3>Residents</h3>
+                                <p>Resident records</p>
+                            </div>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="residentsTable">
+                                    <tr>
+                                        <td colspan="3" class="empty-state">Loading residents...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- GRAM PANCHAYATS -->
+
+                <section class="dashboard-section" id="gram-panchayatsSection">
+                    <div class="section-intro">
+                        <h2>Gram Panchayats</h2>
+                        <p>Gram Panchayats within your assigned Block.</p>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="card-heading">
+                            <div>
+                                <h3>Gram Panchayat Directory</h3>
+                                <p>GP records in your jurisdiction</p>
+                            </div>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Gram Panchayat</th>
+                                        <th>Block</th>
+                                        <th>District</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="gramPanchayatsTable">
+                                    <tr>
+                                        <td colspan="3" class="empty-state">Loading Gram Panchayats...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- NOTICES -->
+
+                <section class="dashboard-section" id="noticesSection">
+                    <div class="section-intro">
+                        <h2>Public Notices</h2>
+                        <p>View public notices and announcements.</p>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="card-heading">
+                            <div>
+                                <h3>Available Notices</h3>
+                                <p>Public announcements</p>
+                            </div>
+                        </div>
+
+                        <div id="noticesList" class="notices-list">
+                            <p class="empty-state">Loading notices...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PROFILE -->
+
+                <section class="dashboard-section" id="profileSection">
+                    <div class="section-intro">
+                        <h2>My Profile</h2>
+                        <p>Your Block Officer account information.</p>
+                    </div>
+
+                    <div class="content-card profile-card">
+                        <div class="profile-row">
+                            <span>Full Name</span>
+                            <strong id="profileName">Loading...</strong>
+                        </div>
+
+                        <div class="profile-row">
+                            <span>Email Address</span>
+                            <strong id="profileEmail">Loading...</strong>
+                        </div>
+
+                        <div class="profile-row">
+                            <span>Phone Number</span>
+                            <strong id="profilePhone">Not available</strong>
+                        </div>
+
+                        <div class="profile-row">
+                            <span>Officer Role</span>
+                            <strong>Block Development Officer</strong>
+                        </div>
+
+                        <div class="profile-row">
+                            <span>Assigned District</span>
+                            <strong id="profileDistrict">Loading...</strong>
+                        </div>
+
+                        <div class="profile-row">
+                            <span>Assigned Block</span>
+                            <strong id="profileBlock">Loading...</strong>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <script type="module" src="../../../js/dashboard/block-dashboard/block.js"></script>
+
+</body>
+</html>

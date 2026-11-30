@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>State Officer Dashboard | Gram Saathi</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../../css/dashboard/state-dashboard/state.css">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">GS</div>
+            <div>
+                <h2>Gram Saathi</h2>
+                <span>West Bengal Portal</span>
+            </div>
+        </div>
+
+        <div class="officer-info">
+            <div class="officer-avatar">SO</div>
+            <div>
+                <h3 id="officerName">State Officer</h3>
+                <p>State Administration</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-heading">MAIN MENU</p>
+
+            <a href="#" class="nav-link active" data-section="dashboard">
+                <span>Dashboard</span>
+            </a>
+
+            <a href="#" class="nav-link" data-section="applications">
+                <span>Applications</span>
+            </a>
+
+            <a href="#" class="nav-link" data-section="complaints">
+                <span>Complaints</span>
+            </a>
+
+            <a href="#" class="nav-link" data-section="residents">
+                <span>Residents</span>
+            </a>
+
+            <a href="#" class="nav-link" data-section="districts">
+                <span>Districts</span>
+            </a>
+
+            <a href="#" class="nav-link" data-section="notices">
+                <span>Notices</span>
+            </a>
+
+            <p class="nav-heading">ACCOUNT</p>
+
+            <a href="#" class="nav-link" data-section="profile">
+                <span>My Profile</span>
+            </a>
+        </nav>
+
+        <button class="logout-button" id="logoutButton">
+            Logout
+        </button>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+                ☰
+            </button>
+
+            <div class="topbar-title">
+                <h1 id="pageTitle">State Dashboard</h1>
+                <p>State-level administration and monitoring</p>
+            </div>
+
+            <div class="topbar-date" id="currentDate"></div>
+        </header>
+
+        <div class="content-wrapper">
+
+            <!-- DASHBOARD SECTION -->
+            <section class="dashboard-section active" id="dashboardSection">
+
+                <div class="welcome-card">
+                    <div>
+                        <p>Welcome back,</p>
+                        <h2 id="welcomeName">State Officer</h2>
+                        <span>Monitor public services across West Bengal.</span>
+                    </div>
+
+                    <div class="welcome-icon">🏛️</div>
+                </div>
+
+                <div class="jurisdiction-card">
+                    <h3>Your Assigned Jurisdiction</h3>
+
+                    <div class="jurisdiction-grid">
+                        <div>
+                            <span>State</span>
+                            <strong id="officerState">Loading...</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span>Total Applications</span>
+                        <h2 id="totalApplications">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Pending Applications</span>
+                        <h2 id="pendingApplications">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Total Complaints</span>
+                        <h2 id="totalComplaints">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Open Complaints</span>
+                        <h2 id="openComplaints">0</h2>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>Recent Applications</h3>
+
+                        <button class="text-button" data-open-section="applications">
+                            View All
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Application ID</th>
+                                    <th>Applicant</th>
+                                    <th>Service</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="recentApplicationsTable">
+                                <tr>
+                                    <td colspan="5">Loading applications...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- APPLICATIONS SECTION -->
+            <section class="dashboard-section" id="applicationsSection">
+
+                <div class="section-heading">
+                    <h2>Applications</h2>
+                    <p>Applications from residents across West Bengal.</p>
+                </div>
+
+                <div class="content-card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Application ID</th>
+                                    <th>Applicant</th>
+                                    <th>Service</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="applicationsTable">
+                                <tr>
+                                    <td colspan="5">Loading applications...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- COMPLAINTS SECTION -->
+            <section class="dashboard-section" id="complaintsSection">
+
+                <div class="section-heading">
+                    <h2>Complaints</h2>
+                    <p>Monitor complaints submitted across the state.</p>
+                </div>
+
+                <div class="content-card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tracking ID</th>
+                                    <th>Subject</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="complaintsTable">
+                                <tr>
+                                    <td colspan="4">Loading complaints...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- RESIDENTS SECTION -->
+            <section class="dashboard-section" id="residentsSection">
+
+                <div class="section-heading">
+                    <h2>State Residents</h2>
+                    <p>View resident records across West Bengal.</p>
+                </div>
+
+                <div class="content-card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="residentsTable">
+                                <tr>
+                                    <td colspan="3">Loading residents...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- DISTRICTS SECTION -->
+            <section class="dashboard-section" id="districtsSection">
+
+                <div class="section-heading">
+                    <h2>District Directory</h2>
+                    <p>Districts under the West Bengal administration.</p>
+                </div>
+
+                <div class="content-card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>District Name</th>
+                                    <th>State</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="districtsTable">
+                                <tr>
+                                    <td colspan="2">District directory will be connected later.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- NOTICES SECTION -->
+            <section class="dashboard-section" id="noticesSection">
+
+                <div class="section-heading">
+                    <h2>Public Notices</h2>
+                    <p>Important state-level announcements and notices.</p>
+                </div>
+
+                <div class="content-card">
+                    <div id="noticesList">
+                        <p class="empty-state">Loading notices...</p>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- PROFILE SECTION -->
+            <section class="dashboard-section" id="profileSection">
+
+                <div class="section-heading">
+                    <h2>My Profile</h2>
+                    <p>Your State Officer account information.</p>
+                </div>
+
+                <div class="content-card profile-card">
+
+                    <div class="profile-avatar">SO</div>
+
+                    <div class="profile-details">
+
+                        <div>
+                            <span>Full Name</span>
+                            <strong id="profileName">Loading...</strong>
+                        </div>
+
+                        <div>
+                            <span>Email Address</span>
+                            <strong id="profileEmail">Loading...</strong>
+                        </div>
+
+                        <div>
+                            <span>Phone Number</span>
+                            <strong id="profilePhone">Loading...</strong>
+                        </div>
+
+                        <div>
+                            <span>State</span>
+                            <strong id="profileState">Loading...</strong>
+                        </div>
+
+                        <div>
+                            <span>Officer Role</span>
+                            <strong>State Officer</strong>
+                        </div>
+
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<script type="module" src="../../../js/dashboard/state-dashboard/state.js"></script>
+
+</body>
+</html>

@@ -19,6 +19,9 @@ document.addEventListener("DOMContentLoaded", () => {
     let complaints = [];
     let schemes = [];
     let notices = [];
+    let officers = [];
+    let wbLocations = [];
+    let wbDistricts = [];
 
     const $ = id => document.getElementById(id);
 
@@ -227,6 +230,390 @@ document.addEventListener("DOMContentLoaded", () => {
             $("adminProfilePhone").textContent = profile.phone || "Not provided";
         }
     }
+
+
+
+    // =========================================
+    // OFFICER MANAGEMENT
+    // =========================================
+
+    const officerRoleLabels = {
+        gp: "GP Officer",
+        block: "Block Officer",
+        district: "District Officer",
+        state: "State Officer"
+    };
+
+
+
+    async function loadWestBengalLocations() {
+        try {
+            const { data: districtData, error: districtError } =
+                await supabase
+                    .from("wb_districts")
+                    .select("district")
+                    .order("district");
+
+            if (districtError) throw districtError;
+
+            const { data: locationData, error: locationError } =
+                await supabase
+                    .from("wb_locations")
+                    .select("district, block, gram_panchayat")
+                    .order("district")
+                    .order("block")
+                    .order("gram_panchayat");
+
+            if (locationError) throw locationError;
+
+            wbDistricts = districtData || [];
+            wbLocations = locationData || [];
+
+            const districtSelect = $("officerDistrict");
+
+            if (districtSelect) {
+                districtSelect.innerHTML =
+                    '<option value="">Select District</option>';
+
+                wbDistricts.forEach(item => {
+                    const option = document.createElement("option");
+                    option.value = item.district;
+                    option.textContent = item.district;
+                    districtSelect.appendChild(option);
+                });
+
+                districtSelect.disabled = false;
+            }
+
+        } catch (error) {
+            logError("Load West Bengal locations", error);
+
+            showFormMessage(
+                "officerMessage",
+                "Unable to load West Bengal locations. Please refresh the page.",
+                false
+            );
+        }
+    }
+
+    $("officerDistrict")?.addEventListener("change", () => {
+        const selectedDistrict = $("officerDistrict").value;
+
+        const blockSelect = $("officerBlock");
+        const gpSelect = $("officerGP");
+
+        blockSelect.innerHTML =
+            '<option value="">Select Block</option>';
+
+        gpSelect.innerHTML =
+            '<option value="">Select Gram Panchayat</option>';
+
+        blockSelect.disabled = true;
+        gpSelect.disabled = true;
+
+        if (!selectedDistrict) return;
+
+        const blocks = [
+            ...new Set(
+                wbLocations
+                    .filter(item => item.district === selectedDistrict)
+                    .map(item => item.block)
+            )
+        ].sort();
+
+        blocks.forEach(block => {
+            const option = document.createElement("option");
+            option.value = block;
+            option.textContent = block;
+            blockSelect.appendChild(option);
+        });
+
+        blockSelect.disabled = false;
+    });
+
+    $("officerBlock")?.addEventListener("change", () => {
+        const selectedDistrict = $("officerDistrict").value;
+        const selectedBlock = $("officerBlock").value;
+
+        const gpSelect = $("officerGP");
+
+        gpSelect.innerHTML =
+            '<option value="">Select Gram Panchayat</option>';
+
+        gpSelect.disabled = true;
+
+        if (!selectedDistrict || !selectedBlock) return;
+
+        const gramPanchayats = [
+            ...new Set(
+                wbLocations
+                    .filter(item =>
+                        item.district === selectedDistrict &&
+                        item.block === selectedBlock
+                    )
+                    .map(item => item.gram_panchayat)
+            )
+        ].sort();
+
+        gramPanchayats.forEach(gp => {
+            const option = document.createElement("option");
+            option.value = gp;
+            option.textContent = gp;
+            gpSelect.appendChild(option);
+        });
+
+        gpSelect.disabled = false;
+    });
+
+
+
+    function updateOfficerJurisdictionFields() {
+        const level = $("officerLevel")?.value || "";
+
+        const fields = {
+            officerDistrictGroup: ["gp", "block", "district"].includes(level),
+            officerBlockGroup: ["gp", "block"].includes(level),
+            officerGPGroup: level === "gp"
+        };
+
+        Object.entries(fields).forEach(([id, visible]) => {
+            const group = $(id);
+            if (group) group.hidden = !visible;
+        });
+
+        // Clear jurisdiction fields that are not required
+        if (!fields.officerDistrictGroup) {
+            $("officerDistrict").value = "";
+        }
+
+        if (!fields.officerBlockGroup) {
+            $("officerBlock").value = "";
+        }
+
+        if (!fields.officerGPGroup) {
+            $("officerGP").value = "";
+        }
+
+        // Reset dependent dropdowns
+        if (!fields.officerBlockGroup) {
+            $("officerBlock").disabled = true;
+        }
+
+        if (!fields.officerGPGroup) {
+            $("officerGP").disabled = true;
+        }
+
+
+
+
+        if ($("officerDistrict")) {
+            $("officerDistrict").required = fields.officerDistrictGroup;
+        }
+
+        if ($("officerBlock")) {
+            $("officerBlock").required = fields.officerBlockGroup;
+        }
+
+        if ($("officerGP")) {
+            $("officerGP").required = fields.officerGPGroup;
+        }
+    }
+
+
+
+
+
+
+
+    $("officerLevel")?.addEventListener(
+        "change",
+        updateOfficerJurisdictionFields
+    );
+
+    updateOfficerJurisdictionFields();
+
+    async function createOfficer(event) {
+        event.preventDefault();
+
+        const level = $("officerLevel").value;
+
+        const payload = {
+            full_name: $("officerFullName").value.trim(),
+            email: $("officerEmail").value.trim(),
+            password: $("officerPassword").value,
+            phone: $("officerPhone").value.trim(),
+            officer_level: level,
+            state: $("officerState").value.trim(),
+            district: $("officerDistrict").value.trim(),
+            block: $("officerBlock").value.trim(),
+            gram_panchayat: $("officerGP").value.trim()
+        };
+
+        if (!level) {
+            showFormMessage(
+                "officerMessage",
+                "Please select an officer level.",
+                false
+            );
+            return;
+        }
+
+        const button = $("createOfficerButton");
+
+        setButtonLoading(button, true, "Create Officer Account");
+
+        try {
+            const { data, error } = await supabase.functions.invoke(
+                "create-officer",
+                { body: payload }
+            );
+
+            if (error) throw error;
+
+            if (!data?.success) {
+                throw new Error(data?.error || "Officer creation failed.");
+            }
+
+            $("officerForm").reset();
+            updateOfficerJurisdictionFields();
+
+            showFormMessage(
+                "officerMessage",
+                `${officerRoleLabels[level]} account created successfully.`
+            );
+
+            await loadOfficers();
+
+        } catch (error) {
+            logError("Create officer", error);
+
+            showFormMessage(
+                "officerMessage",
+                error.message || "Unable to create officer account.",
+                false
+            );
+
+        } finally {
+            setButtonLoading(button, false, "Create Officer Account");
+        }
+    }
+
+    $("officerForm")?.addEventListener("submit", createOfficer);
+
+    
+    async function loadOfficers() {
+        const tbody = $("officersTableBody");
+
+        if (tbody) {
+            tbody.innerHTML = `
+                <tr><td colspan="4">Loading officers...</td></tr>
+            `;
+        }
+
+        try {
+            // Fetch officer assignments
+            const { data: assignmentData, error: assignmentError } =
+                await supabase
+                    .from("officer_assignments")
+                    .select(`
+                        id,
+                        officer_id,
+                        officer_level,
+                        state,
+                        district,
+                        block,
+                        gram_panchayat,
+                        created_at
+                    `)
+                    .order("created_at", { ascending: false });
+
+            if (assignmentError) throw assignmentError;
+
+            const assignments = assignmentData || [];
+            let profilesById = {};
+
+            // Fetch officer profiles separately
+            if (assignments.length > 0) {
+                const officerIds = assignments.map(item => item.officer_id);
+
+                const { data: profileData, error: profileError } =
+                    await supabase
+                        .from("profiles")
+                        .select("id, full_name, email")
+                        .in("id", officerIds);
+
+                if (profileError) throw profileError;
+
+                profilesById = Object.fromEntries(
+                    (profileData || []).map(profile => [
+                        profile.id,
+                        profile
+                    ])
+                );
+            }
+
+            officers = assignments.map(item => ({
+                ...item,
+                profile: profilesById[item.officer_id] || null
+            }));
+
+            renderOfficers();
+
+        } catch (error) {
+            logError("Load officers", error);
+
+            if (tbody) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4">Unable to load officers.</td>
+                    </tr>
+                `;
+            }
+
+            throw error;
+        }
+    }
+
+
+    function renderOfficers() {
+        const tbody = $("officersTableBody");
+        if (!tbody) return;
+
+        tbody.replaceChildren();
+
+        if (!officers.length) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4">No officers registered yet.</td>
+                </tr>
+            `;
+            return;
+        }
+
+        officers.forEach(item => {
+            const profile = item.profile || {};
+
+            const jurisdiction = [
+                item.gram_panchayat,
+                item.block,
+                item.district,
+                item.state
+            ].filter(Boolean).join(", ");
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${escapeHTML(profile.full_name || "N/A")}</td>
+                <td>${escapeHTML(profile.email || "N/A")}</td>
+                <td>${escapeHTML(officerRoleLabels[item.officer_level] || item.officer_level)}</td>
+                <td>${escapeHTML(jurisdiction || "N/A")}</td>
+            `;
+
+            tbody.appendChild(row);
+        });
+    }
+
+
 
     // =========================================
     // LOAD RESIDENTS
@@ -1384,7 +1771,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 ["Applications", loadApplications()],
                 ["Complaints", loadComplaints()],
                 ["Government Schemes", loadSchemes()],
-                ["Notices", loadNotices()]
+                ["Notices", loadNotices()],
+                ["West Bengal Locations", loadWestBengalLocations()],
+                ["Officers", loadOfficers()]
             ];
 
             const results = await Promise.allSettled(

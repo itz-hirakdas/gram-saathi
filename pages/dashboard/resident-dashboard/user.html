@@ -349,15 +349,16 @@
             </section>
 
 
+            
             <!-- ===================================
-                 RESIDENT PROFILE
+                RESIDENT PROFILE
             ==================================== -->
             <section class="page-view profile-section" id="profile" data-title="My Profile">
 
                 <div class="section-header">
                     <div>
                         <h2>My Profile</h2>
-                        <p>View and manage your personal information.</p>
+                        <p>View and manage your personal information and address.</p>
                     </div>
 
                     <button type="button" id="editProfileButton" class="btn-primary">
@@ -375,6 +376,7 @@
 
                     <div class="profile-details">
 
+                        <!-- PERSONAL INFORMATION -->
                         <div class="profile-field">
                             <label>Full Name</label>
                             <p id="profileFullName">Loading...</p>
@@ -393,9 +395,71 @@
                             <input type="tel" id="editPhone" hidden>
                         </div>
 
+                        <!-- ADDRESS INFORMATION -->
+                        <div class="profile-field">
+                            <label>State</label>
+                            <p id="profileState">Not provided</p>
+                            <select id="editState" hidden>
+                                <option value="">Select State</option>
+                            </select>
+                        </div>
+
+                        <div class="profile-field">
+                            <label>District</label>
+                            <p id="profileDistrict">Not provided</p>
+                            <select id="editDistrict" hidden disabled>
+                                <option value="">Select District</option>
+                            </select>
+                        </div>
+
+                        <div class="profile-field">
+                            <label>Block</label>
+                            <p id="profileBlock">Not provided</p>
+                            <select id="editBlock" hidden disabled>
+                                <option value="">Select Block</option>
+                            </select>
+                        </div>
+
+                        <div class="profile-field">
+                            <label>Gram Panchayat</label>
+                            <p id="profileGramPanchayat">Not provided</p>
+                            <select id="editGramPanchayat" hidden disabled>
+                                <option value="">Select Gram Panchayat</option>
+                            </select>
+                        </div>
+
+                        <div class="profile-field">
+                            <label>Village</label>
+                            <p id="profileVillage">Not provided</p>
+                            <input
+                                type="text"
+                                id="editVillage"
+                                placeholder="Enter your village name"
+                                maxlength="150"
+                                autocomplete="address-level3"
+                                hidden
+                                disabled
+                            >
+                        </div>
+
                     </div>
 
+
+
+                    
+                    <div class="location-request-status" id="locationRequestStatus" hidden>
+                        <strong class="location-status-heading">Location Request:</strong>
+                        <span id="locationRequestStatusText"></span>
+                        <span id="locationRequestAdminMessage"></span>
+                    </div>
+
+
+
+
+
+
                     <div class="profile-actions" id="profileActions" hidden>
+
                         <button type="button" id="saveProfileButton" class="btn-primary">
                             Save Changes
                         </button>
@@ -403,11 +467,13 @@
                         <button type="button" id="cancelProfileButton" class="btn-secondary">
                             Cancel
                         </button>
+
                     </div>
 
                 </div>
 
             </section>
+
 
 
 

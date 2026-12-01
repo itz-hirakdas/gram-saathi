@@ -71,6 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentUserId = null;
     let currentProfile = null;
     let isEditingProfile = false;
+    let locationRealtimeChannel = null;
 
     // =========================================
     // HELPER FUNCTIONS
@@ -165,196 +166,678 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    
+    
+    
+    // =========================================
+    // LOAD RESIDENT PROFILE & LOCATION DATA
+    // =========================================
+
+    const stateSelect = document.getElementById("editState");
+    const districtSelect = document.getElementById("editDistrict");
+    const blockSelect = document.getElementById("editBlock");
+    const gpSelect = document.getElementById("editGramPanchayat");
+    const villageInput = document.getElementById("editVillage");
+
+    const RESIDENT_STATE = "West Bengal";
+
+    function clearLocationSelect(select, placeholder) {
+        if (!select) return;
+
+        select.replaceChildren();
+
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = placeholder;
+
+        select.appendChild(option);
+        select.disabled = true;
+    }
+
+    function fillCodedSelect(select, rows, placeholder, selectedCode = null) {
+        if (!select) return;
+
+        select.replaceChildren();
+
+        const placeholderOption = document.createElement("option");
+        placeholderOption.value = "";
+        placeholderOption.textContent = placeholder;
+        select.appendChild(placeholderOption);
+
+        (rows || []).forEach(row => {
+            const option = document.createElement("option");
+            option.value = String(row.option_code);
+            option.textContent = row.option_name;
+            select.appendChild(option);
+        });
+
+        select.disabled = !rows || rows.length === 0;
+
+        if (selectedCode !== null && selectedCode !== undefined) {
+            select.value = String(selectedCode);
+        }
+    }
+
+    function getSelectedLocationName(select) {
+        if (!select || select.selectedIndex < 0) return "";
+
+        return select.options[select.selectedIndex]?.textContent || "";
+    }
+
+    function findLocationCodeByName(select, name) {
+        if (!select || !name) return "";
+
+        const matchingOptions = [...select.options].filter(option =>
+            option.value &&
+            option.textContent.trim().toLowerCase() === name.trim().toLowerCase()
+        );
+
+        return matchingOptions.length === 1
+            ? matchingOptions[0].value
+            : "";
+    }
+
+    async function loadLocationOptions(level, args = {}) {
+        const { data, error } = await supabase.rpc(
+            "get_resident_location_options",
+            {
+                p_level: level,
+                p_district_lgd_code: args.districtCode || null,
+                p_block_lgd_code: args.blockCode || null,
+                p_gp_lgd_code: args.gpCode || null
+            }
+        );
+
+        if (error) {
+            logSupabaseError(`Load ${level} options`, error);
+            throw error;
+        }
+
+        return data || [];
+    }
+
+    function initializeStateSelect() {
+        if (!stateSelect) return;
+
+        stateSelect.replaceChildren();
+
+        const option = document.createElement("option");
+        option.value = RESIDENT_STATE;
+        option.textContent = RESIDENT_STATE;
+
+        stateSelect.appendChild(option);
+        stateSelect.value = RESIDENT_STATE;
+        stateSelect.disabled = true;
+    }
+
+    async function loadDistricts(selectedDistrict = "") {
+        clearLocationSelect(districtSelect, "Loading Districts...");
+        clearLocationSelect(blockSelect, "Select Block");
+        clearLocationSelect(gpSelect, "Select Gram Panchayat");
+
+        const rows = await loadLocationOptions("district");
+
+        fillCodedSelect(districtSelect, rows, "Select District");
+
+        if (selectedDistrict) {
+            districtSelect.value = findLocationCodeByName(
+                districtSelect,
+                selectedDistrict
+            );
+        }
+    }
+
+    async function loadBlocks(districtCode, selectedBlock = "") {
+        clearLocationSelect(blockSelect, "Loading Blocks...");
+        clearLocationSelect(gpSelect, "Select Gram Panchayat");
+
+        if (!districtCode) return;
+
+        const rows = await loadLocationOptions("block", {
+            districtCode
+        });
+
+        fillCodedSelect(blockSelect, rows, "Select Block");
+
+        if (selectedBlock) {
+            blockSelect.value = findLocationCodeByName(
+                blockSelect,
+                selectedBlock
+            );
+        }
+    }
+
+    async function loadGramPanchayats(blockCode, selectedGP = "") {
+        clearLocationSelect(gpSelect, "Loading Gram Panchayats...");
+
+        if (!blockCode) return;
+
+        const rows = await loadLocationOptions("gp", {
+            blockCode
+        });
+
+        fillCodedSelect(gpSelect, rows, "Select Gram Panchayat");
+
+        // A GP is optional when the village has no GP mapping.
+        const unavailableOption = document.createElement("option");
+        unavailableOption.value = "not_available";
+        unavailableOption.textContent = "Not Available";
+        gpSelect.appendChild(unavailableOption);
+
+        gpSelect.disabled = false;
+
+        if (selectedGP) {
+            const matchingCode = findLocationCodeByName(
+                gpSelect,
+                selectedGP
+            );
+
+            gpSelect.value = matchingCode || "not_available";
+        }
+    }
+
+    // =========================================
+    // LOCATION DROPDOWN EVENTS
+    // =========================================
+
+    stateSelect?.addEventListener("change", async () => {
+        try {
+            await loadDistricts();
+        } catch (error) {
+            console.error("District loading failed:", error);
+            showProfileMessage("Unable to load districts. Please try again.", false);
+        }
+    });
+
+    districtSelect?.addEventListener("change", async () => {
+        try {
+            await loadBlocks(districtSelect.value);
+        } catch (error) {
+            console.error("Block loading failed:", error);
+            showProfileMessage("Unable to load blocks. Please try again.", false);
+        }
+    });
+
+    blockSelect?.addEventListener("change", async () => {
+        try {
+            await loadGramPanchayats(blockSelect.value);
+        } catch (error) {
+            console.error("Gram Panchayat loading failed:", error);
+            showProfileMessage("Unable to load Gram Panchayats. Please try again.", false);
+        }
+    });
+
     // =========================================
     // LOAD RESIDENT PROFILE
     // =========================================
 
+    async function loadProfile(user) {
+        const { data: profile, error } = await supabase
+            .from("profiles")
+            .select(`
+                full_name,
+                phone,
+                email,
+                role,
+                state,
+                district,
+                block,
+                gram_panchayat,
+                village,
+                village_lgd_code
+            `)
+            .eq("id", user.id)
+            .single();
+
+        if (error) {
+            logSupabaseError("Profile", error);
+            throw error;
+        }
+
+        if (!profile || profile.role !== "resident") {
+            throw new Error("Resident profile not found or unauthorized.");
+        }
+
+        currentUserId = user.id;
+        currentProfile = profile;
+
+        await renderProfile(profile);
+        await loadLocationRequestStatus();
+        
+        initializeLocationRealtime();
+
+        const fullName = profile.full_name || "Resident";
+
+        setText("[data-resident-name]", fullName);
+        setText("#welcomeResidentName", fullName);
+        setText(".resident-initials", getInitials(fullName));
+
+        const locationElement = document.querySelector(".welcome-location span");
+
+        if (locationElement) {
+            locationElement.textContent =
+                profile.village && profile.gram_panchayat
+                    ? `${profile.village}, ${profile.gram_panchayat}`
+                    : "Welcome to your Gram Saathi resident portal.";
+        }
+
+        return profile;
+    }
+
+    function initializeLocationRealtime() {
+        if (!currentUserId) return;
+
+        if (locationRealtimeChannel) {
+            supabase.removeChannel(locationRealtimeChannel);
+        }
+
+        locationRealtimeChannel = supabase
+            .channel("resident-location-updates")
+            .on(
+                "postgres_changes",
+                {
+                    event: "UPDATE",
+                    schema: "public",
+                    table: "resident_location_change_requests",
+                    filter: `resident_id=eq.${currentUserId}`
+                },
+                async () => {
+                    await loadLocationRequestStatus();
+                }
+            )
+            .on(
+                "postgres_changes",
+                {
+                    event: "UPDATE",
+                    schema: "public",
+                    table: "profiles",
+                    filter: `id=eq.${currentUserId}`
+                },
+                async (payload) => {
+                    currentProfile = payload.new;
+
+                    await renderProfile(payload.new);
+
+                    const locationElement =
+                        document.querySelector(".welcome-location span");
+
+                    if (locationElement) {
+                        locationElement.textContent =
+                            `${payload.new.village || "Not provided"}, ${payload.new.gram_panchayat || "Not provided"}`;
+                    }
+                }
+            )
+            .subscribe();
+    }
+
+
+    // =========================================
+    // RESTORE SAVED LOCATION
+    // =========================================
+
     
-        async function loadProfile(user) {
-            const { data: profile, error } = await supabase
+    async function restoreProfileLocation(profile) {
+        initializeStateSelect();
+
+        await loadDistricts(profile.district || "");
+
+        const districtCode = districtSelect?.value || "";
+        if (!districtCode) return;
+
+        await loadBlocks(
+            districtCode,
+            profile.block || ""
+        );
+
+        const blockCode = blockSelect?.value || "";
+        if (!blockCode) return;
+
+        await loadGramPanchayats(
+            blockCode,
+            profile.gram_panchayat || ""
+        );
+
+        if (villageInput) {
+            villageInput.value = profile.village || "";
+        }
+    }
+
+
+    // =========================================
+    // RENDER PROFILE DETAILS
+    // =========================================
+
+    async function renderProfile(profile) {
+        const displayFields = {
+            profileFullName: profile.full_name,
+            profileEmail: profile.email,
+            profilePhone: profile.phone,
+            profileState: profile.state,
+            profileDistrict: profile.district,
+            profileBlock: profile.block,
+            profileGramPanchayat: profile.gram_panchayat,
+            profileVillage: profile.village,
+            editVillage: profile.village
+        };
+
+        Object.entries(displayFields).forEach(([id, value]) => {
+            const element = document.getElementById(id);
+
+            if (element) {
+                element.textContent = value || "Not provided";
+            }
+        });
+
+        const inputFields = {
+            editFullName: profile.full_name,
+            editEmail: profile.email,
+            editPhone: profile.phone
+        };
+
+        Object.entries(inputFields).forEach(([id, value]) => {
+            const element = document.getElementById(id);
+
+            if (element) {
+                element.value = value || "";
+            }
+        });
+
+        try {
+            await restoreProfileLocation(profile);
+        } catch (error) {
+            console.error("Unable to restore resident location:", error);
+            showProfileMessage(
+                "Unable to load your saved location. Please try again.",
+                false
+            );
+        }
+    }
+
+
+    async function loadLocationRequestStatus() {
+        const statusPanel = document.getElementById("locationRequestStatus");
+        const statusText = document.getElementById("locationRequestStatusText");
+        const adminMessage = document.getElementById("locationRequestAdminMessage");
+
+        if (!statusPanel || !statusText || !adminMessage || !currentUserId) {
+            return;
+        }
+
+        const { data: request, error } = await supabase
+            .from("resident_location_change_requests")
+            .select("status, admin_message, created_at")
+            .eq("resident_id", currentUserId)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+        if (error) {
+            console.error("Unable to load location request status:", error);
+            return;
+        }
+
+        if (!request) {
+            statusPanel.hidden = true;
+            return;
+        }
+
+        const messages = {
+            pending: "PENDING",
+            approved: "APPROVED",
+            rejected: "REJECTED"
+        };
+
+        statusText.textContent =
+            messages[request.status] || "Request status: " + request.status;
+
+        statusPanel.dataset.status = request.status;
+
+        adminMessage.textContent = request.admin_message
+            ? "Administrator message: " + request.admin_message
+            : "";
+
+        statusPanel.hidden = false;
+    }
+
+
+
+
+    // =========================================
+    // PROFILE EDIT MODE
+    // =========================================
+
+    function setProfileEditing(editing) {
+        isEditingProfile = editing;
+
+        [
+            "profileFullName",
+            "profileEmail",
+            "profilePhone",
+            "profileState",
+            "profileDistrict",
+            "profileBlock",
+            "profileGramPanchayat",
+            "profileVillage"
+        ].forEach(id => {
+            const element = document.getElementById(id);
+            if (element) element.hidden = editing;
+        });
+
+        [
+            "editFullName",
+            "editEmail",
+            "editPhone",
+            "editState",
+            "editDistrict",
+            "editBlock",
+            "editGramPanchayat",
+            "editVillage"
+        ].forEach(id => {
+            const element = document.getElementById(id);
+
+            if (element) {
+                element.hidden = !editing;
+                element.disabled = !editing;
+            }
+        });
+
+        const profileActions = document.getElementById("profileActions");
+        const editButton = document.getElementById("editProfileButton");
+        const message = document.getElementById("profileMessage");
+
+        if (profileActions) profileActions.hidden = !editing;
+        if (editButton) editButton.hidden = editing;
+        if (message) message.hidden = true;
+    }
+
+    // =========================================
+    // PROFILE MESSAGE
+    // =========================================
+
+    function showProfileMessage(message, success = true) {
+        const element = document.getElementById("profileMessage");
+
+        if (!element) return;
+
+        element.hidden = false;
+        element.textContent = message;
+        element.className = success
+            ? "profile-message success"
+            : "profile-message error";
+    }
+
+    // =========================================
+    // SAVE PROFILE
+    // =========================================
+
+    
+    async function saveProfile() {
+        if (!currentUserId || !currentProfile) return;
+
+        const nameInput = document.getElementById("editFullName");
+        const emailInput = document.getElementById("editEmail");
+        const phoneInput = document.getElementById("editPhone");
+
+        const fullName = nameInput?.value.trim() || "";
+        const email = emailInput?.value.trim() || "";
+        const phone = phoneInput?.value.trim() || "";
+
+        const state = stateSelect?.value || "";
+        const district = getSelectedLocationName(districtSelect);
+        const block = getSelectedLocationName(blockSelect);
+        const village = villageInput?.value.trim() || "";
+
+        const gramPanchayatValue = gpSelect?.value || "";
+
+        const gramPanchayat =
+            gramPanchayatValue === "not_available"
+                ? "Not Available"
+                : getSelectedLocationName(gpSelect);
+
+        if (!fullName) {
+            showProfileMessage("Please enter your full name.", false);
+            nameInput?.focus();
+            return;
+        }
+
+        if (emailInput && !emailInput.checkValidity()) {
+            showProfileMessage("Please enter a valid email address.", false);
+            emailInput.focus();
+            return;
+        }
+
+        if (
+            state !== RESIDENT_STATE ||
+            !districtSelect?.value ||
+            !blockSelect?.value ||
+            !gramPanchayatValue ||
+            !village
+        ) {
+            showProfileMessage(
+                "Please select your State, District, Block and Gram Panchayat, and enter your Village name.",
+                false
+            );
+            return;
+        }
+
+        const saveButton = document.getElementById("saveProfileButton");
+
+        if (saveButton) {
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving...";
+        }
+
+        try {
+            // Check whether the resident changed their location.
+            const locationChanged =
+                state !== (currentProfile.state || "") ||
+                district !== (currentProfile.district || "") ||
+                block !== (currentProfile.block || "") ||
+                gramPanchayat !== (currentProfile.gram_panchayat || "") ||
+                village !== (currentProfile.village || "");
+
+            // Save personal details directly.
+            const { data, error } = await supabase
                 .from("profiles")
-                .select("full_name, phone, email, role")
-                .eq("id", user.id)
+                .update({
+                    full_name: fullName,
+                    email: email || null,
+                    phone: phone || null
+                })
+                .eq("id", currentUserId)
+                .select(`
+                    full_name,
+                    phone,
+                    email,
+                    role,
+                    state,
+                    district,
+                    block,
+                    gram_panchayat,
+                    village,
+                    village_lgd_code
+                `)
                 .single();
 
             if (error) {
-                logSupabaseError("Profile", error);
+                logSupabaseError("Save Profile", error);
                 throw error;
             }
 
-            if (!profile || profile.role !== "resident") {
-                throw new Error("Resident profile not found or unauthorized.");
+            // Submit location changes for admin approval.
+            if (locationChanged) {
+                const { error: requestError } = await supabase
+                    .from("resident_location_change_requests")
+                    .insert({
+                        resident_id: currentUserId,
+
+                        current_state: currentProfile.state,
+                        current_district: currentProfile.district,
+                        current_block: currentProfile.block,
+                        current_gram_panchayat: currentProfile.gram_panchayat,
+                        current_village: currentProfile.village,
+
+                        requested_state: state,
+                        requested_district: district,
+                        requested_block: block,
+                        requested_gram_panchayat: gramPanchayat,
+                        requested_village: village,
+
+                        status: "pending"
+                    });
+
+                if (requestError) {
+                    logSupabaseError("Submit Location Request", requestError);
+                    throw new Error(
+                        "Personal details saved, but your location request could not be submitted: " +
+                        requestError.message
+                    );
+                }
             }
 
-            currentUserId = user.id;
-            currentProfile = profile;
+            await loadLocationRequestStatus();
 
-            renderProfile(profile);
+            currentProfile = data;
 
-            const fullName = profile.full_name || "Resident";
+            await renderProfile(data);
 
-            setText("[data-resident-name]", fullName);
-            setText("#welcomeResidentName", fullName);
-            setText(".resident-initials", getInitials(fullName));
+            setText("[data-resident-name]", data.full_name);
+            setText("#welcomeResidentName", data.full_name);
+            setText(".resident-initials", getInitials(data.full_name));
 
             const locationElement = document.querySelector(".welcome-location span");
 
             if (locationElement) {
                 locationElement.textContent =
-                    "Welcome to your Gram Saathi resident portal.";
+                    `${data.village || "Not provided"}, ${data.gram_panchayat || "Not provided"}`;
             }
 
-            return profile;
-        }
+            setProfileEditing(false);
 
-        // =========================================
-        // RENDER PROFILE DETAILS
-        // =========================================
-
-        function renderProfile(profile) {
-            const fullName = document.getElementById("profileFullName");
-            const email = document.getElementById("profileEmail");
-            const phone = document.getElementById("profilePhone");
-
-            if (fullName) {
-                fullName.textContent = profile.full_name || "Not provided";
-            }
-
-            if (email) {
-                email.textContent = profile.email || "Not provided";
-            }
-
-            if (phone) {
-                phone.textContent = profile.phone || "Not provided";
-            }
-
-            document.getElementById("editFullName").value =
-                profile.full_name || "";
-
-            document.getElementById("editEmail").value =
-                profile.email || "";
-
-            document.getElementById("editPhone").value =
-                profile.phone || "";
-        }
-
-        // =========================================
-        // PROFILE EDIT MODE
-        // =========================================
-
-        function setProfileEditing(editing) {
-            isEditingProfile = editing;
-
-            ["profileFullName", "profileEmail", "profilePhone"]
-                .forEach(id => {
-                    document.getElementById(id).hidden = editing;
-                });
-
-            ["editFullName", "editEmail", "editPhone"]
-                .forEach(id => {
-                    document.getElementById(id).hidden = !editing;
-                });
-
-            document.getElementById("profileActions").hidden = !editing;
-            document.getElementById("editProfileButton").hidden = editing;
-
-            const message = document.getElementById("profileMessage");
-
-            if (message) {
-                message.hidden = true;
-            }
-        }
-
-        // =========================================
-        // PROFILE MESSAGE
-        // =========================================
-
-        function showProfileMessage(message, success = true) {
-            const element = document.getElementById("profileMessage");
-
-            if (!element) return;
-
-            element.hidden = false;
-            element.textContent = message;
-            element.className = success
-                ? "profile-message success"
-                : "profile-message error";
-        }
-
-        // =========================================
-        // SAVE PROFILE
-        // =========================================
-
-        async function saveProfile() {
-            if (!currentUserId || !currentProfile) return;
-
-            const nameInput = document.getElementById("editFullName");
-            const emailInput = document.getElementById("editEmail");
-            const phoneInput = document.getElementById("editPhone");
-
-            const fullName = nameInput.value.trim();
-            const email = emailInput.value.trim();
-            const phone = phoneInput.value.trim();
-
-            if (!fullName) {
-                showProfileMessage("Please enter your full name.", false);
-                nameInput.focus();
-                return;
-            }
-
-            if (!emailInput.checkValidity()) {
-                showProfileMessage("Please enter a valid email address.", false);
-                emailInput.focus();
-                return;
-            }
-
-            const saveButton = document.getElementById("saveProfileButton");
-
-            saveButton.disabled = true;
-            saveButton.textContent = "Saving...";
-
-            try {
-                const { data, error } = await supabase
-                    .from("profiles")
-                    .update({
-                        full_name: fullName,
-                        email: email || null,
-                        phone: phone || null
-                    })
-                    .eq("id", currentUserId)
-                    .select("full_name, phone, email, role")
-                    .single();
-
-                if (error) {
-                    logSupabaseError("Save Profile", error);
-                    throw error;
-                }
-
-                currentProfile = data;
-
-                renderProfile(data);
-
-                setText("[data-resident-name]", data.full_name);
-                setText("#welcomeResidentName", data.full_name);
-                setText(".resident-initials", getInitials(data.full_name));
-
-                setProfileEditing(false);
-
-                showProfileMessage("Your profile has been updated successfully!");
-
-            } catch (error) {
-                console.error("Profile update failed:", error);
-
+            if (locationChanged) {
                 showProfileMessage(
-                    error.message || "Unable to update your profile. Please try again.",
-                    false
+                    "Your personal details were saved. Your location change request has been submitted for admin approval!"
                 );
+            } else {
+                showProfileMessage("Your profile has been updated successfully!");
+            }
 
-            } finally {
+        } catch (error) {
+            console.error("Profile update failed:", error);
+
+            showProfileMessage(
+                error.message || "Unable to update your profile. Please try again.",
+                false
+            );
+
+        } finally {
+            if (saveButton) {
                 saveButton.disabled = false;
                 saveButton.textContent = "Save Changes";
             }
         }
+    }
+
 
 
     // =========================================
@@ -1665,22 +2148,22 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
-        // =========================================
+    // =========================================
     // PROFILE BUTTON EVENTS
     // =========================================
 
     document.getElementById("editProfileButton")
-        ?.addEventListener("click", () => {
+        ?.addEventListener("click", async () => {
             if (!currentProfile) return;
 
-            renderProfile(currentProfile);
+            await renderProfile(currentProfile);
             setProfileEditing(true);
         });
 
     document.getElementById("cancelProfileButton")
-        ?.addEventListener("click", () => {
+        ?.addEventListener("click", async () => {
             if (currentProfile) {
-                renderProfile(currentProfile);
+                await renderProfile(currentProfile);
             }
 
             setProfileEditing(false);

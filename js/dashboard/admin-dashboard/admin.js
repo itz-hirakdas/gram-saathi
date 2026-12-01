@@ -639,6 +639,348 @@ document.addEventListener("DOMContentLoaded", () => {
         populateNotificationAudience(residentAccounts);
     }
 
+
+
+    async function loadLocationRequests() {
+        const tableBody = $("locationRequestsTableBody");
+        if (!tableBody) return;
+
+        const statusFilter =
+            $("locationRequestStatusFilter")?.value || "pending";
+
+        let query = supabase
+            .from("resident_location_change_requests")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (statusFilter !== "all") {
+            query = query.eq("status", statusFilter);
+        }
+
+        const { data: requests, error } = await query;
+
+        if (error) throw error;
+
+        if (!requests || requests.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="6">No location change requests found.</td>
+                </tr>
+            `;
+            return;
+        }
+
+        const residentIds = [
+            ...new Set(requests.map(request => request.resident_id))
+        ];
+
+        const { data: residentProfiles, error: profileError } = await supabase
+            .from("profiles")
+            .select("id, full_name, email")
+            .in("id", residentIds);
+
+        if (profileError) throw profileError;
+
+        const residentMap = new Map(
+            (residentProfiles || []).map(profile => [
+                profile.id,
+                profile
+            ])
+        );
+
+        const formatLocation = (request, prefix) => {
+            const fields = [
+                request[`${prefix}_village`],
+                request[`${prefix}_gram_panchayat`],
+                request[`${prefix}_block`],
+                request[`${prefix}_district`],
+                request[`${prefix}_state`]
+            ];
+
+            return fields
+                .filter(Boolean)
+                .map(value => escapeHTML(value))
+                .join(", ");
+        };
+
+        tableBody.innerHTML = requests.map(request => {
+            const resident = residentMap.get(request.resident_id);
+
+            const residentName = resident?.full_name || "Unknown Resident";
+            const residentEmail = resident?.email || "No email";
+
+            const submittedDate = request.created_at
+                ? new Date(request.created_at).toLocaleDateString("en-IN")
+                : "—";
+
+            return `
+                <tr>
+                    <td>
+                        <strong>${escapeHTML(residentName)}</strong><br>
+                        <small>${escapeHTML(residentEmail)}</small>
+                    </td>
+
+                    <td>${formatLocation(request, "current")}</td>
+
+                    <td>${formatLocation(request, "requested")}</td>
+
+                    <td>${submittedDate}</td>
+
+                    <td>
+                        <span class="status-badge ${escapeHTML(request.status)}">
+                            ${escapeHTML(request.status)}
+                        </span>
+                    </td>
+
+                    <td>
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            data-location-request-id="${escapeHTML(request.id)}">
+                            Review
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+
+
+    async function reviewLocationRequest(requestId) {
+        const detailsPanel = $("locationRequestDetailsPanel");
+        const detailsContent = $("locationRequestDetailsContent");
+
+        if (!detailsPanel || !detailsContent) return;
+
+        detailsContent.innerHTML = "Loading request details...";
+        detailsPanel.hidden = false;
+
+        const { data: request, error } = await supabase
+            .from("resident_location_change_requests")
+            .select("*")
+            .eq("id", requestId)
+            .single();
+
+        if (error) {
+            console.error("Unable to load location request:", error);
+            detailsContent.textContent = "Unable to load request details.";
+            return;
+        }
+
+        const { data: resident, error: residentError } = await supabase
+            .from("profiles")
+            .select("full_name, email, phone")
+            .eq("id", request.resident_id)
+            .maybeSingle();
+
+        if (residentError) {
+            console.error("Unable to load resident:", residentError);
+        }
+
+        const showLocation = (prefix) => {
+            const fields = [
+                request[`${prefix}_village`],
+                request[`${prefix}_gram_panchayat`],
+                request[`${prefix}_block`],
+                request[`${prefix}_district`],
+                request[`${prefix}_state`]
+            ];
+
+            return fields
+                .filter(Boolean)
+                .map(value => escapeHTML(value))
+                .join(", ");
+        };
+
+        const isPending = request.status === "pending";
+
+        detailsContent.innerHTML = `
+            <div class="request-details">
+
+                <h3>Resident Information</h3>
+                <p><strong>Name:</strong> ${escapeHTML(resident?.full_name || "Unknown")}</p>
+                <p><strong>Email:</strong> ${escapeHTML(resident?.email || "Not available")}</p>
+                <p><strong>Phone:</strong> ${escapeHTML(resident?.phone || "Not available")}</p>
+
+                <hr>
+
+                <h3>Current Location</h3>
+                <p>${showLocation("current")}</p>
+
+                <h3>Requested Location</h3>
+                <p>${showLocation("requested")}</p>
+
+                <p><strong>Status:</strong> ${escapeHTML(request.status)}</p>
+
+                ${isPending ? `
+                    <label for="locationRequestAdminMessage">
+                        Admin Message (optional for approval, required for rejection)
+                    </label>
+
+                    <textarea
+                        id="locationRequestAdminMessage"
+                        rows="3"
+                        placeholder="Enter a message for the resident..."
+                    ></textarea>
+
+                    <div class="admin-toolbar">
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            data-approve-location-request="${escapeHTML(request.id)}">
+                            Approve Request
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-danger"
+                            data-reject-location-request="${escapeHTML(request.id)}">
+                            Reject Request
+                        </button>
+                    </div>
+                ` : `
+                    <p><strong>Admin Message:</strong>
+                        ${escapeHTML(request.admin_message || "No message")}
+                    </p>
+                `}
+
+            </div>
+        `;
+    }
+
+
+
+    async function approveLocationRequest(requestId) {
+        const confirmed = confirm(
+            "Are you sure you want to approve this location change?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const { data: request, error: requestError } = await supabase
+                .from("resident_location_change_requests")
+                .select("*")
+                .eq("id", requestId)
+                .eq("status", "pending")
+                .single();
+
+            if (requestError) throw requestError;
+
+            // Update the resident's location.
+            const { data: updatedProfile, error: profileError } = await supabase
+                .from("profiles")
+                .update({
+                    state: request.requested_state,
+                    district: request.requested_district,
+                    block: request.requested_block,
+                    gram_panchayat: request.requested_gram_panchayat,
+                    village: request.requested_village,
+                    village_lgd_code: null
+                })
+                .eq("id", request.resident_id)
+                .select("id, state, district, block, gram_panchayat, village")
+                .maybeSingle();
+
+            if (profileError) throw profileError;
+
+            if (!updatedProfile) {
+                throw new Error(
+                    "No resident profile was updated. Please check the admin permissions and resident ID."
+                );
+            }
+            // Mark the request as approved.
+            const { error: updateError } = await supabase
+                .from("resident_location_change_requests")
+                .update({
+                    status: "approved",
+                    reviewed_by: currentAdmin.id,
+                    reviewed_at: new Date().toISOString(),
+                    admin_message:
+                        $("locationRequestAdminMessage")?.value.trim() || null
+                })
+                .eq("id", requestId)
+                .eq("status", "pending");
+
+            if (updateError) {
+                throw new Error(
+                    "The resident's location was updated, but the request status could not be updated. Please check Supabase."
+                );
+            }
+
+            alert("Location change request approved successfully!");
+
+            await loadLocationRequests();
+
+            $("locationRequestDetailsPanel").hidden = true;
+
+        } catch (error) {
+            console.error("Approval error:", error);
+            alert(error.message || "Unable to approve this request.");
+        }
+    }
+
+
+
+
+    async function rejectLocationRequest(requestId) {
+        const message =
+            $("locationRequestAdminMessage")?.value.trim() || "";
+
+        if (!message) {
+            alert("Please enter a reason before rejecting this request.");
+            return;
+        }
+
+        const confirmed = confirm(
+            "Are you sure you want to reject this location change request?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const { data, error: requestError } = await supabase
+                .from("resident_location_change_requests")
+                .select("id")
+                .eq("id", requestId)
+                .eq("status", "pending")
+                .single();
+
+            if (requestError) throw requestError;
+
+            const { error } = await supabase
+                .from("resident_location_change_requests")
+                .update({
+                    status: "rejected",
+                    admin_message: message,
+                    reviewed_by: currentAdmin.id,
+                    reviewed_at: new Date().toISOString()
+                })
+                .eq("id", data.id)
+                .eq("status", "pending");
+
+            if (error) throw error;
+
+            alert("Location change request rejected successfully!");
+
+            await loadLocationRequests();
+
+            $("locationRequestDetailsPanel").hidden = true;
+
+        } catch (error) {
+            console.error("Rejection error:", error);
+            alert(error.message || "Unable to reject this request.");
+        }
+    }
+
+
+
+
+
+
+
+
     function renderResidents() {
         const tbody = $("residentsTableBody");
         if (!tbody) return;
@@ -1764,10 +2106,46 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!authorized) return;
 
+            $("locationRequestStatusFilter")?.addEventListener(
+                "change",
+                loadLocationRequests
+            );
+
+            
+            document.addEventListener("click", event => {
+
+                const reviewButton = event.target.closest("[data-location-request-id]");
+
+                if (reviewButton) {
+                    reviewLocationRequest(reviewButton.dataset.locationRequestId);
+                    return;
+                }
+
+                const approveButton = event.target.closest("[data-approve-location-request]");
+
+                if (approveButton) {
+                    approveLocationRequest(
+                        approveButton.dataset.approveLocationRequest
+                    );
+                    return;
+                }
+
+                const rejectButton = event.target.closest("[data-reject-location-request]");
+
+                if (rejectButton) {
+                    rejectLocationRequest(
+                        rejectButton.dataset.rejectLocationRequest
+                    );
+                }
+
+            });
+
+
             showDashboardMessage("Loading administrative data...");
 
             const tasks = [
                 ["Residents", loadResidents()],
+                ["Location Change Requests", loadLocationRequests()],
                 ["Applications", loadApplications()],
                 ["Complaints", loadComplaints()],
                 ["Government Schemes", loadSchemes()],

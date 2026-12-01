@@ -41,6 +41,11 @@
                 <span>Residents</span>
             </a>
 
+            <a href="#locationRequests" class="nav-link" data-page="locationRequests">
+                <i class="fa-solid fa-map-location-dot"></i>
+                <span>Location Change Requests</span>
+            </a>
+
             <a href="#officers" class="nav-link" data-page="officers">
                 <i class="fa-solid fa-user-tie"></i>
                 <span>Officer Management</span>
@@ -289,6 +294,60 @@
                 </div>
 
             </section>
+
+
+
+            <!-- LOCATION CHANGE REQUESTS -->
+            <section class="page-view" id="locationRequests" data-title="Location Change Requests">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Location Change Requests</h2>
+                        <p>Review and manage residents' location change requests.</p>
+                    </div>
+                </div>
+
+                <div class="content-panel">
+
+                    <div class="admin-toolbar">
+                        <select id="locationRequestStatusFilter">
+                            <option value="pending">Pending Requests</option>
+                            <option value="all">All Requests</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Resident</th>
+                                    <th>Current Location</th>
+                                    <th>Requested Location</th>
+                                    <th>Submitted</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="locationRequestsTableBody">
+                                <tr>
+                                    <td colspan="6">Loading location requests...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+                <div class="content-panel" id="locationRequestDetailsPanel" hidden>
+                    <h2>Review Location Request</h2>
+                    <div id="locationRequestDetailsContent"></div>
+                </div>
+
+            </section>
+
 
 
 

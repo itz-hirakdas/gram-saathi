@@ -2861,3 +2861,87 @@ tbody tr:last-child td {
     }
 }
 
+
+
+
+/* LOCATION REQUEST - INLINE STATUS */
+
+.location-request-status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    width: 100%;
+    margin: 18px 0;
+    padding: 13px 18px;
+    background: #f8fafc;
+    border: 1px solid #dbe4ee;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.location-request-status[hidden] {
+    display: none !important;
+}
+
+.location-status-heading {
+    color: #1e293b;
+    font-weight: 700;
+}
+
+#locationRequestStatusText {
+    display: inline;
+    margin: 0;
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: #e2e8f0;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+#locationRequestAdminMessage {
+    color: #475569;
+    font-size: 13px;
+}
+
+/* Pending */
+.location-request-status[data-status="pending"] {
+    background: #fffbeb;
+    border-color: #fde68a;
+}
+
+.location-request-status[data-status="pending"] #locationRequestStatusText {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* Approved */
+.location-request-status[data-status="approved"] {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.location-request-status[data-status="approved"] #locationRequestStatusText {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* Rejected */
+.location-request-status[data-status="rejected"] {
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+
+.location-request-status[data-status="rejected"] #locationRequestStatusText {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+@media (max-width: 600px) {
+    .location-request-status {
+        gap: 8px;
+        padding: 12px;
+    }
+}

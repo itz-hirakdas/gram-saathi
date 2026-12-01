@@ -765,3 +765,58 @@ body {
         margin-top: 12px;
     }
 }
+
+
+/* ==========================================
+   MOBILE AUTH — SCROLL & VISIBILITY FIX
+========================================== */
+
+@media (max-width: 480px) {
+
+    html,
+    body {
+        width: 100%;
+        min-height: 100%;
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .auth-page {
+        width: 100%;
+        min-height: 100vh;
+        height: auto;
+        padding: 24px 15px 35px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        overflow: visible;
+    }
+
+    .auth-container {
+        width: 100%;
+        max-width: 420px;
+        height: auto;
+        margin: 0 auto;
+        overflow: visible;
+    }
+
+    .auth-card {
+        width: 100%;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        margin-bottom: 10px;
+    }
+
+    .auth-card form,
+    .auth-card #loginForm,
+    .auth-card #signupForm {
+        height: auto;
+        overflow: visible;
+    }
+
+    .auth-container .auth-footer {
+        padding-bottom: 10px;
+    }
+}

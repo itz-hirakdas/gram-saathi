@@ -40,11 +40,15 @@ async function redirectByRole(user) {
         throw new Error("Unable to identify your account.");
     }
 
+    console.time("LOGIN: Profile role lookup");
+
     const { data: profile, error } = await supabase
         .from("profiles")
         .select("role")
         .eq("id", user.id)
         .single();
+
+    console.timeEnd("LOGIN: Profile role lookup");
 
     if (error || !profile) {
         console.error("Profile error:", error);
@@ -73,10 +77,14 @@ loginForm.addEventListener("submit", async (event) => {
     const password = passwordInput.value;
 
     try {
+        console.time("LOGIN: Supabase authentication");
+
         const { data, error } = await supabase.auth.signInWithPassword({
             email,
             password
         });
+
+        console.timeEnd("LOGIN: Supabase authentication");
 
         if (error) throw error;
 

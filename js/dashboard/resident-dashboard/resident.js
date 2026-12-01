@@ -507,7 +507,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // RENDER PROFILE DETAILS
     // =========================================
 
-    async function renderProfile(profile) {
+    function renderProfile(profile) {
         const displayFields = {
             profileFullName: profile.full_name,
             profileEmail: profile.email,
@@ -516,8 +516,7 @@ document.addEventListener("DOMContentLoaded", () => {
             profileDistrict: profile.district,
             profileBlock: profile.block,
             profileGramPanchayat: profile.gram_panchayat,
-            profileVillage: profile.village,
-            editVillage: profile.village
+            profileVillage: profile.village
         };
 
         Object.entries(displayFields).forEach(([id, value]) => {
@@ -531,7 +530,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const inputFields = {
             editFullName: profile.full_name,
             editEmail: profile.email,
-            editPhone: profile.phone
+            editPhone: profile.phone,
+            editVillage: profile.village
         };
 
         Object.entries(inputFields).forEach(([id, value]) => {
@@ -541,16 +541,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 element.value = value || "";
             }
         });
-
-        try {
-            await restoreProfileLocation(profile);
-        } catch (error) {
-            console.error("Unable to restore resident location:", error);
-            showProfileMessage(
-                "Unable to load your saved location. Please try again.",
-                false
-            );
-        }
     }
 
 
@@ -1119,18 +1109,47 @@ document.addEventListener("DOMContentLoaded", () => {
     // =========================================
 
     async function loadComplaints(userId) {
+        if (!userId) return;
+
+        if (complaintsTableBody) {
+            complaintsTableBody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align:center;">
+                        Loading complaints...
+                    </td>
+                </tr>
+            `;
+        }
+
         const { data, error } = await supabase
             .from("complaints")
-            .select("id, status")
-            .eq("user_id", userId);
+            .select("id, tracking_id, subject, description, status, created_at")
+            .eq("user_id", userId)
+            .order("created_at", { ascending: false });
 
         if (error) {
             logSupabaseError("Complaints", error);
+
+            if (complaintsTableBody) {
+                complaintsTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align:center;">
+                            Unable to load complaints.
+                        </td>
+                    </tr>
+                `;
+            }
+
             throw error;
         }
 
-        const openComplaints = (data || []).filter(item =>
-            ["open", "in_progress"].includes(item.status)
+        const complaints = data || [];
+
+        // Update open complaints count
+        const openComplaints = complaints.filter(item =>
+            ["open", "in_progress"].includes(
+                (item.status || "").toLowerCase()
+            )
         ).length;
 
         const statCards = document.querySelectorAll(".stat-card");
@@ -1142,110 +1161,201 @@ document.addEventListener("DOMContentLoaded", () => {
                 element.textContent = openComplaints;
             }
         }
+
+        // Update complaint history
+        window._residentComplaints = complaints;
+
+        if (!complaintsTableBody) return;
+
+        complaintsTableBody.replaceChildren();
+
+        if (complaints.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 6;
+            cell.textContent = "You have not submitted any complaints yet.";
+            cell.style.textAlign = "center";
+
+            row.appendChild(cell);
+            complaintsTableBody.appendChild(row);
+            return;
+        }
+
+        complaints.forEach(complaint => {
+            const row = document.createElement("tr");
+
+            const trackingCell = document.createElement("td");
+            const trackingBadge = document.createElement("span");
+
+            trackingBadge.className = "complaint-tracking-id";
+            trackingBadge.textContent = complaint.tracking_id || "Generating...";
+            trackingCell.appendChild(trackingBadge);
+
+            const subjectCell = document.createElement("td");
+            subjectCell.textContent = complaint.subject || "N/A";
+
+            const descriptionCell = document.createElement("td");
+            descriptionCell.textContent = complaint.description || "N/A";
+
+            const dateCell = document.createElement("td");
+            dateCell.textContent = formatDate(complaint.created_at);
+
+            const statusCell = document.createElement("td");
+            const badge = document.createElement("span");
+
+            const status = (complaint.status || "open").toLowerCase();
+
+            badge.className = "status";
+
+            if (status === "resolved" || status === "closed") {
+                badge.classList.add("approved");
+            } else if (status === "open") {
+                badge.classList.add("pending");
+            } else {
+                badge.classList.add("review");
+            }
+
+            badge.textContent = status
+                .replace(/_/g, " ")
+                .replace(/\b\w/g, letter => letter.toUpperCase());
+
+            statusCell.appendChild(badge);
+
+            const actionCell = document.createElement("td");
+            const viewButton = document.createElement("button");
+
+            viewButton.type = "button";
+            viewButton.className = "btn-secondary";
+            viewButton.textContent = "View";
+
+            viewButton.addEventListener("click", () => {
+                showComplaintDetails(complaint.id);
+            });
+
+            actionCell.appendChild(viewButton);
+
+            row.append(
+                trackingCell,
+                subjectCell,
+                descriptionCell,
+                dateCell,
+                statusCell,
+                actionCell
+            );
+
+            complaintsTableBody.appendChild(row);
+        });
     }
+
+ 
 
     // =========================================
     // LOAD NOTIFICATIONS
     // =========================================
 
+    
     async function loadNotifications(userId) {
-        const { data, error } = await supabase
-            .from("notifications")
-            .select("id, is_read")
-            .eq("user_id", userId);
+        const notificationList = document.getElementById("personalNotificationList");
 
-        if (error) {
+        if (!userId) return;
+
+        if (notificationList) {
+            notificationList.textContent = "Loading notifications...";
+        }
+
+        try {
+            const { data, error } = await supabase
+                .from("notifications")
+                .select("id, title, message, is_read, created_at")
+                .eq("user_id", userId)
+                .order("created_at", { ascending: false });
+
+            if (error) throw error;
+
+            const notifications = data || [];
+
+            // Update unread notification count
+            const unread = notifications.filter(item =>
+                !item.is_read
+            ).length;
+
+            setCount("notificationCount", unread);
+
+            const badge = document.querySelector(".nav-badge");
+
+            if (badge) {
+                badge.textContent = unread;
+                badge.hidden = unread === 0;
+            }
+
+            const dot = document.querySelector(".notification-dot");
+
+            if (dot) {
+                dot.hidden = unread === 0;
+            }
+
+            // Render personal notifications
+            if (!notificationList) return;
+
+            notificationList.replaceChildren();
+
+            if (notifications.length === 0) {
+                notificationList.textContent = "You have no notifications yet.";
+                return;
+            }
+
+            notifications.forEach(notification => {
+                const item = document.createElement("div");
+                item.className = `notification-item ${notification.is_read ? "" : "unread"}`;
+
+                const icon = document.createElement("div");
+                icon.className = "notification-item-icon";
+                icon.innerHTML = '<i class="fa-solid fa-bell"></i>';
+
+                const content = document.createElement("div");
+                content.className = "notification-item-content";
+
+                const heading = document.createElement("h4");
+                heading.textContent = notification.title || "Notification";
+
+                const message = document.createElement("p");
+                message.textContent = notification.message || "";
+
+                const date = document.createElement("small");
+                date.textContent = formatDate(notification.created_at);
+
+                content.append(heading, message, date);
+                item.append(icon, content);
+
+                if (!notification.is_read) {
+                    const readButton = document.createElement("button");
+                    readButton.type = "button";
+                    readButton.className = "notification-read-button";
+                    readButton.textContent = "Mark as Read";
+                    readButton.dataset.notificationId = notification.id;
+
+                    item.appendChild(readButton);
+                }
+
+                notificationList.appendChild(item);
+            });
+
+        } catch (error) {
             logSupabaseError("Notifications", error);
+
+            if (notificationList) {
+                notificationList.textContent = "Unable to load your notifications.";
+            }
+
             throw error;
-        }
-
-        const unread = (data || []).filter(item =>
-            !item.is_read
-        ).length;
-
-        setCount("notificationCount", unread);
-
-        const badge = document.querySelector(".nav-badge");
-
-        if (badge) {
-            badge.textContent = unread;
-            badge.hidden = unread === 0;
-        }
-
-        const dot = document.querySelector(".notification-dot");
-
-        if (dot) {
-            dot.hidden = unread === 0;
         }
     }
 
 
 
-        async function loadPersonalNotifications() {
-            const notificationList = document.getElementById("personalNotificationList");
 
-            if (!notificationList || !currentUserId) return;
-
-            notificationList.textContent = "Loading notifications...";
-
-            try {
-                const { data, error } = await supabase
-                    .from("notifications")
-                    .select("id, title, message, is_read, created_at")
-                    .eq("user_id", currentUserId)
-                    .order("created_at", { ascending: false });
-
-                if (error) throw error;
-
-                notificationList.replaceChildren();
-
-                if (!data || data.length === 0) {
-                    notificationList.textContent = "You have no notifications yet.";
-                    return;
-                }
-
-                data.forEach(notification => {
-                    const item = document.createElement("div");
-                    item.className = `notification-item ${notification.is_read ? "" : "unread"}`;
-
-                    const icon = document.createElement("div");
-                    icon.className = "notification-item-icon";
-                    icon.innerHTML = '<i class="fa-solid fa-bell"></i>';
-
-                    const content = document.createElement("div");
-                    content.className = "notification-item-content";
-
-                    const heading = document.createElement("h4");
-                    heading.textContent = notification.title || "Notification";
-
-                    const message = document.createElement("p");
-                    message.textContent = notification.message || "";
-
-                    const date = document.createElement("small");
-                    date.textContent = formatDate(notification.created_at);
-
-                    content.append(heading, message, date);
-                    item.append(icon, content);
-
-                    if (!notification.is_read) {
-                        const readButton = document.createElement("button");
-                        readButton.type = "button";
-                        readButton.className = "notification-read-button";
-                        readButton.textContent = "Mark as Read";
-                        readButton.dataset.notificationId = notification.id;
-
-                        item.appendChild(readButton);
-                    }
-
-                    notificationList.appendChild(item);
-                });
-
-            } catch (error) {
-                console.error("Personal notifications error:", error);
-                notificationList.textContent = "Unable to load your notifications.";
-            }
-        }
-
+        
 
         // Mark individual notification as read
         document.addEventListener("click", async event => {
@@ -1267,8 +1377,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (error) throw error;
 
-                await loadPersonalNotifications();
                 await loadNotifications(currentUserId);
+                
 
             } catch (error) {
                 console.error("Mark notification as read error:", error);
@@ -1499,9 +1609,9 @@ document.addEventListener("DOMContentLoaded", () => {
             const tasks = [
                 ["Applications", loadApplications(user.id)],
                 ["Complaints", loadComplaints(user.id)],
-                ["Complaint History", loadResidentComplaints()],
+                
                 ["Notifications", loadNotifications(user.id)],
-                ["Personal Notifications", loadPersonalNotifications()],
+                
                 ["Notices", loadNotices()],
                 ["Government Schemes", loadGovernmentSchemes()]
             ];
@@ -1722,122 +1832,10 @@ document.addEventListener("DOMContentLoaded", () => {
             : "profile-message error";
     }
 
-    // Load resident complaints
+    
 
     
-    async function loadResidentComplaints() {
-        if (!currentUserId || !complaintsTableBody) return;
-
-        complaintsTableBody.innerHTML = `
-            <tr>
-                <td colspan="6" style="text-align:center;">
-                    Loading complaints...
-                </td>
-            </tr>
-        `;
-
-        const { data, error } = await supabase
-            .from("complaints")
-            .select("id, tracking_id, subject, description, status, created_at")
-            .eq("user_id", currentUserId)
-            .order("created_at", { ascending: false });
-
-        if (error) {
-            logSupabaseError("Complaint History", error);
-
-            complaintsTableBody.innerHTML = `
-                <tr>
-                    <td colspan="6" style="text-align:center;">
-                        Unable to load complaints.
-                    </td>
-                </tr>
-            `;
-            return;
-        }
-
-        window._residentComplaints = data || [];
-        complaintsTableBody.replaceChildren();
-
-        if (!data || data.length === 0) {
-            const row = document.createElement("tr");
-            const cell = document.createElement("td");
-
-            cell.colSpan = 6;
-            cell.textContent = "You have not submitted any complaints yet.";
-            cell.style.textAlign = "center";
-
-            row.appendChild(cell);
-            complaintsTableBody.appendChild(row);
-            return;
-        }
-
-        data.forEach(complaint => {
-            const row = document.createElement("tr");
-
-            const trackingCell = document.createElement("td");
-            const trackingBadge = document.createElement("span");
-
-            trackingBadge.className = "complaint-tracking-id";
-            trackingBadge.textContent = complaint.tracking_id || "Generating...";
-            trackingCell.appendChild(trackingBadge);
-
-            const subjectCell = document.createElement("td");
-            subjectCell.textContent = complaint.subject || "N/A";
-
-            const descriptionCell = document.createElement("td");
-            descriptionCell.textContent = complaint.description || "N/A";
-
-            const dateCell = document.createElement("td");
-            dateCell.textContent = formatDate(complaint.created_at);
-
-            const statusCell = document.createElement("td");
-            const badge = document.createElement("span");
-
-            const status = (complaint.status || "open").toLowerCase();
-
-            badge.className = "status";
-
-            if (status === "resolved" || status === "closed") {
-                badge.classList.add("approved");
-            } else if (status === "open") {
-                badge.classList.add("pending");
-            } else {
-                badge.classList.add("review");
-            }
-
-            badge.textContent = status
-                .replace(/_/g, " ")
-                .replace(/\b\w/g, letter => letter.toUpperCase());
-
-            statusCell.appendChild(badge);
-
-            const actionCell = document.createElement("td");
-            const viewButton = document.createElement("button");
-
-            viewButton.type = "button";
-            viewButton.className = "btn-secondary";
-            viewButton.textContent = "View";
-
-            viewButton.addEventListener("click", () => {
-                showComplaintDetails(complaint.id);
-            });
-
-            actionCell.appendChild(viewButton);
-
-            row.append(
-                trackingCell,
-                subjectCell,
-                descriptionCell,
-                dateCell,
-                statusCell,
-                actionCell
-            );
-
-            complaintsTableBody.appendChild(row);
-        });
-    }
-
-
+    
 
     function showComplaintDetails(complaintId) {
         const complaints = window._residentComplaints || [];
@@ -1995,7 +1993,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 true
             );
 
-            await loadResidentComplaints();
             await loadComplaints(currentUserId);
 
         } catch (error) {
@@ -2156,8 +2153,17 @@ document.addEventListener("DOMContentLoaded", () => {
         ?.addEventListener("click", async () => {
             if (!currentProfile) return;
 
-            await renderProfile(currentProfile);
-            setProfileEditing(true);
+            try {
+                await restoreProfileLocation(currentProfile);
+                setProfileEditing(true);
+            } catch (error) {
+                console.error("Unable to load profile locations:", error);
+
+                showProfileMessage(
+                    "Unable to load your location details. Please try again.",
+                    false
+                );
+            }
         });
 
     document.getElementById("cancelProfileButton")

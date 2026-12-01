@@ -1,4 +1,9 @@
 
+/* ==========================================
+   GRAM SAATHI — LEDGER INSPIRED LOGIN
+   Premium Editorial / Architectural Design
+========================================== */
+
 * {
     margin: 0;
     padding: 0;
@@ -8,27 +13,59 @@
 :root {
     --green: #176b45;
     --green-dark: #105337;
-    --green-light: #eaf5ee;
+    --green-deep: #0d3024;
+    --green-light: #eaf3ed;
+
+    --gold: #c49a52;
+    --gold-light: #e7cf9f;
+
     --text: #17251d;
     --muted: #718078;
-    --border: #e2eae4;
+    --border: #e5e9e3;
+    --cream: #f7f7f1;
 }
 
 body {
     font-family: "Inter", sans-serif;
     color: var(--text);
+    background: var(--cream);
 }
+
+/* ==========================================
+   PAGE BACKGROUND
+========================================== */
 
 .auth-page {
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 35px 18px;
-    background: linear-gradient(135deg, #f5fbf6, #e5f2e9, #f5f9f5);
-    overflow-x: hidden;
+    padding: 55px 20px;
     position: relative;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at 10% 10%,
+            rgba(196, 154, 82, 0.15),
+            transparent 35%
+        ),
+        radial-gradient(
+            ellipse at 90% 85%,
+            rgba(23, 107, 69, 0.12),
+            transparent 40%
+        ),
+        linear-gradient(
+            135deg,
+            #f8f8f1 0%,
+            #edf2e9 48%,
+            #f6f4eb 100%
+        );
 }
+
+/* ==========================================
+   DECORATIVE BACKGROUND
+========================================== */
 
 .background-effects {
     position: fixed;
@@ -38,90 +75,134 @@ body {
     z-index: 0;
 }
 
-.glow {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(2px);
-    opacity: 0.55;
-    animation: float 12s ease-in-out infinite alternate;
-}
-
-.glow-one {
-    width: 330px;
-    height: 330px;
-    background: #b9e5c7;
-    top: -100px;
-    left: -80px;
-}
-
-.glow-two {
-    width: 420px;
-    height: 420px;
-    background: #c9e9d4;
-    right: -130px;
-    bottom: -150px;
-    animation-delay: -4s;
-}
-
-.glow-three {
-    width: 180px;
-    height: 180px;
-    background: #d5edc9;
-    top: 45%;
-    left: 10%;
-    animation-delay: -7s;
-}
-
 .background-grid {
     position: absolute;
     inset: 0;
-    opacity: 0.18;
+
     background-image:
-        linear-gradient(rgba(23, 107, 69, 0.08) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(23, 107, 69, 0.08) 1px, transparent 1px);
-    background-size: 45px 45px;
-    mask-image: linear-gradient(to bottom, black, transparent);
+        linear-gradient(
+            rgba(23, 65, 45, 0.045) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(23, 65, 45, 0.045) 1px,
+            transparent 1px
+        );
+
+    background-size: 55px 55px;
+
+    mask-image: linear-gradient(
+        to bottom,
+        black,
+        transparent 90%
+    );
+}
+
+.glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(3px);
+    opacity: 0.7;
+    animation: float 14s ease-in-out infinite alternate;
+}
+
+.glow-one {
+    width: 440px;
+    height: 440px;
+    top: -220px;
+    left: -160px;
+
+    background: radial-gradient(
+        circle,
+        rgba(196, 154, 82, 0.24),
+        transparent 70%
+    );
+}
+
+.glow-two {
+    width: 520px;
+    height: 520px;
+    right: -220px;
+    bottom: -250px;
+
+    background: radial-gradient(
+        circle,
+        rgba(23, 107, 69, 0.19),
+        transparent 70%
+    );
+
+    animation-delay: -5s;
+}
+
+.glow-three {
+    width: 260px;
+    height: 260px;
+    top: 35%;
+    left: 8%;
+
+    background: radial-gradient(
+        circle,
+        rgba(207, 184, 135, 0.18),
+        transparent 70%
+    );
+
+    animation-delay: -8s;
 }
 
 @keyframes float {
     from {
         transform: translate3d(0, 0, 0) scale(1);
     }
+
     to {
-        transform: translate3d(35px, -35px, 0) scale(1.12);
+        transform: translate3d(30px, -25px, 0) scale(1.12);
     }
 }
 
+/* ==========================================
+   LOGIN CONTAINER
+========================================== */
+
 .auth-container {
     width: 100%;
-    max-width: 440px;
+    max-width: 455px;
     position: relative;
     z-index: 1;
-    animation: appear 0.7s ease both;
+
+    animation: appear 0.75s ease both;
 }
 
 @keyframes appear {
     from {
         opacity: 0;
-        transform: translateY(20px);
+        transform: translateY(25px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
     }
 }
 
+/* ==========================================
+   BRAND
+========================================== */
+
 .brand {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 11px;
-    margin-bottom: 25px;
-    color: var(--green-dark);
-    font-size: 25px;
-    font-weight: 700;
+    gap: 12px;
+
+    margin-bottom: 30px;
+
+    color: var(--green-deep);
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -1.2px;
+
     text-decoration: none;
-    letter-spacing: -1px;
 }
 
 .brand strong {
@@ -129,69 +210,138 @@ body {
 }
 
 .brand-icon {
-    width: 42px;
-    height: 42px;
+    width: 46px;
+    height: 46px;
+
     display: grid;
     place-items: center;
-    color: white;
-    background: var(--green);
-    border-radius: 13px;
-    font-size: 19px;
-    box-shadow: 0 6px 16px rgba(23, 107, 69, 0.2);
+
+    color: #fff;
+    background: linear-gradient(
+        145deg,
+        #1b7850,
+        #10442f
+    );
+
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 14px;
+
+    font-size: 20px;
+
+    box-shadow:
+        0 8px 20px rgba(16, 83, 55, 0.19),
+        inset 0 1px 0 rgba(255,255,255,0.2);
 }
 
+/* ==========================================
+   AUTH CARD
+========================================== */
+
 .auth-card {
-    padding: 38px;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    border-radius: 22px;
-    box-shadow: 0 20px 60px rgba(30, 75, 48, 0.11);
-    backdrop-filter: blur(15px);
+    position: relative;
+    overflow: hidden;
+
+    padding: 43px 40px;
+
+    background: rgba(255, 255, 255, 0.94);
+
+    border: 1px solid rgba(255,255,255,0.95);
+    border-radius: 7px;
+
+    box-shadow:
+        0 35px 85px rgba(28, 53, 38, 0.10),
+        0 8px 25px rgba(28, 53, 38, 0.045);
+
+    backdrop-filter: blur(20px);
 }
+
+/* Gold top accent */
+
+.auth-card::before {
+    content: "";
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 3px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--gold),
+        #e5cf9f,
+        var(--gold),
+        transparent
+    );
+}
+
+/* ==========================================
+   CARD HEADING
+========================================== */
 
 .card-heading {
     text-align: center;
-    margin-bottom: 27px;
+    margin-bottom: 30px;
 }
 
 .heading-icon {
-    width: 53px;
-    height: 53px;
+    width: 57px;
+    height: 57px;
+
     display: grid;
     place-items: center;
-    margin: 0 auto 16px;
-    background: var(--green-light);
+
+    margin: 0 auto 19px;
+
     color: var(--green);
+    background: #edf4ed;
+
+    border: 1px solid #e2eadf;
     border-radius: 16px;
-    font-size: 21px;
+
+    font-size: 22px;
 }
 
 .card-heading h1 {
-    font-size: 27px;
+    font-size: 29px;
     font-weight: 800;
-    letter-spacing: -1px;
-    margin-bottom: 9px;
+    letter-spacing: -1.2px;
+
+    color: var(--green-deep);
+
+    margin-bottom: 10px;
 }
 
 .card-heading p {
     color: var(--muted);
     font-size: 13px;
-    line-height: 1.6;
+    line-height: 1.7;
 }
+
+/* ==========================================
+   GOOGLE LOGIN
+========================================== */
 
 .google-btn {
     width: 100%;
-    height: 51px;
+    height: 53px;
+
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 12px;
-    background: white;
-    color: #333;
-    border: 1px solid #dce4de;
-    border-radius: 10px;
+
+    background: #fff;
+    color: #29362e;
+
+    border: 1px solid #e1e7df;
+    border-radius: 5px;
+
     font-size: 14px;
     font-weight: 600;
+
     cursor: pointer;
     transition: 0.25s ease;
 }
@@ -202,10 +352,12 @@ body {
 }
 
 .google-btn:hover {
-    background: #f8fbf9;
-    border-color: #a9c7b2;
+    background: #f8faf7;
+    border-color: #aebfae;
+
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+
+    box-shadow: 0 8px 20px rgba(23, 65, 45, 0.07);
 }
 
 .google-btn:disabled,
@@ -215,15 +367,21 @@ body {
     transform: none;
 }
 
+/* ==========================================
+   DIVIDER
+========================================== */
+
 .divider {
     display: flex;
     align-items: center;
-    gap: 13px;
-    margin: 25px 0;
-    color: #9aa69e;
+    gap: 14px;
+
+    margin: 27px 0;
+
+    color: #a0a99f;
     font-size: 10px;
     font-weight: 700;
-    letter-spacing: 1px;
+    letter-spacing: 1.5px;
 }
 
 .divider::before,
@@ -234,36 +392,52 @@ body {
     background: var(--border);
 }
 
+/* ==========================================
+   FORM
+========================================== */
+
 .form-group {
-    margin-bottom: 19px;
+    margin-bottom: 20px;
 }
 
 .form-group label {
     display: block;
     margin-bottom: 9px;
-    font-size: 13px;
-    font-weight: 600;
+
+    color: #26392e;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.15px;
 }
 
 .input-wrapper {
-    height: 51px;
+    height: 53px;
+
     display: flex;
     align-items: center;
-    gap: 11px;
-    padding: 0 14px;
-    background: #fbfdfb;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    transition: 0.2s ease;
+    gap: 12px;
+
+    padding: 0 15px;
+
+    background: #fafbf8;
+
+    border: 1px solid #e3e9e1;
+    border-radius: 5px;
+
+    transition: 0.25s ease;
 }
 
 .input-wrapper:focus-within {
+    background: #fff;
+
     border-color: var(--green);
-    box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.09);
+
+    box-shadow:
+        0 0 0 3px rgba(23, 107, 69, 0.08);
 }
 
 .input-wrapper > i {
-    color: #8b9a90;
+    color: #89978b;
     font-size: 14px;
 }
 
@@ -271,89 +445,138 @@ body {
     flex: 1;
     min-width: 0;
     height: 100%;
+
     border: none;
     outline: none;
+
     background: transparent;
+
     color: var(--text);
     font-family: inherit;
     font-size: 13px;
 }
 
 .input-wrapper input::placeholder {
-    color: #a4afa8;
+    color: #a3ada4;
 }
 
 .password-toggle {
     border: none;
     background: transparent;
+
     color: #829087;
+
     cursor: pointer;
     padding: 5px;
+
+    transition: color 0.2s ease;
 }
+
+.password-toggle:hover {
+    color: var(--green);
+}
+
+/* ==========================================
+   SECURITY NOTE
+========================================== */
 
 .form-options {
     display: flex;
     justify-content: flex-start;
-    margin: 1px 0 19px;
+    margin: 1px 0 21px;
 }
 
 .secure-note {
-    color: #718078;
+    color: #7d8a80;
     font-size: 11px;
 }
 
 .secure-note i {
-    color: var(--green);
-    margin-right: 5px;
+    color: var(--gold);
+    margin-right: 6px;
 }
+
+/* ==========================================
+   PRIMARY BUTTON
+========================================== */
 
 .primary-btn {
     width: 100%;
-    height: 52px;
+    height: 54px;
+
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 12px;
-    border: none;
-    border-radius: 10px;
-    background: var(--green);
-    color: white;
+
+    border: 1px solid var(--green-dark);
+    border-radius: 5px;
+
+    background: linear-gradient(
+        110deg,
+        #176b45,
+        #105337
+    );
+
+    color: #fff;
+
     font-family: inherit;
     font-size: 14px;
     font-weight: 700;
+
     cursor: pointer;
     transition: 0.25s ease;
 }
 
 .primary-btn:hover {
-    background: var(--green-dark);
+    background: linear-gradient(
+        110deg,
+        #105337,
+        #0c3c28
+    );
+
     transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(23, 107, 69, 0.2);
+
+    box-shadow: 0 10px 22px rgba(16, 83, 55, 0.19);
 }
+
+/* ==========================================
+   AUTH MESSAGES
+========================================== */
 
 .auth-message {
     margin: 0 0 15px;
-    padding: 11px 12px;
-    border-radius: 8px;
+    padding: 12px 13px;
+
+    border-radius: 5px;
+
     font-size: 12px;
-    line-height: 1.5;
+    line-height: 1.6;
 }
 
 .auth-message.error {
     display: block;
     color: #a52c2c;
     background: #fff0f0;
+    border: 1px solid #f4dada;
 }
 
 .auth-message.success {
     display: block;
     color: #176b45;
     background: #eaf7ee;
+    border: 1px solid #d5eadb;
 }
 
+/* ==========================================
+   AUTH SWITCH
+========================================== */
+
 .auth-switch {
-    margin-top: 24px;
+    margin-top: 25px;
+
     text-align: center;
+
     color: var(--muted);
     font-size: 12px;
 }
@@ -365,49 +588,79 @@ body {
 }
 
 .auth-switch a:hover {
+    color: var(--gold);
     text-decoration: underline;
 }
 
+/* ==========================================
+   FOOTER
+========================================== */
+
 .auth-footer {
-    margin-top: 24px;
+    margin-top: 25px;
     text-align: center;
 }
 
 .auth-footer a {
     color: var(--green-dark);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     text-decoration: none;
+
+    transition: color 0.2s ease;
+}
+
+.auth-footer a:hover {
+    color: var(--gold);
 }
 
 .auth-footer a i {
-    margin-right: 5px;
+    margin-right: 6px;
 }
 
 .auth-footer p {
-    margin-top: 13px;
-    color: #87958b;
+    margin-top: 14px;
+
+    color: #929c91;
     font-size: 10px;
+    letter-spacing: 0.2px;
 }
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
 
 @media (max-width: 480px) {
     .auth-page {
-        padding: 25px 15px;
+        padding: 30px 16px;
+    }
+
+    .auth-container {
+        max-width: 420px;
     }
 
     .auth-card {
-        padding: 28px 22px;
-        border-radius: 18px;
+        padding: 32px 23px;
     }
 
     .card-heading h1 {
-        font-size: 24px;
+        font-size: 25px;
     }
 
     .brand {
-        font-size: 23px;
+        font-size: 24px;
+        margin-bottom: 25px;
+    }
+
+    .brand-icon {
+        width: 42px;
+        height: 42px;
     }
 }
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
 
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -416,5 +669,6 @@ body {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

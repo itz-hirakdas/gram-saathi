@@ -182,9 +182,10 @@
 
 /* MOBILE */
 @media (max-width: 480px) {
+
     .auth-page:has(#signupForm) {
         min-height: 100vh;
-        padding: 18px 14px;
+        padding: 20px 15px;
         align-items: flex-start;
     }
 
@@ -192,24 +193,36 @@
         max-width: 420px;
     }
 
-    .auth-container:has(#signupForm) .brand {
-        font-size: 22px;
-    }
-
     .auth-card:has(#signupForm) {
-        padding: 25px 21px;
+        padding: 28px 22px;
     }
 
     .auth-card:has(#signupForm) .card-heading h1 {
-        font-size: 23px;
+        font-size: 25px;
+    }
+
+    .auth-card:has(#signupForm) .card-heading p {
+        font-size: 13px;
+    }
+
+    .auth-card:has(#signupForm) .form-group label {
+        font-size: 12px;
     }
 
     .auth-card:has(#signupForm) .input-wrapper {
-        height: 44px;
+        height: 46px;
     }
 
-    .terms-label {
-        font-size: 10px;
+    .auth-card:has(#signupForm) .input-wrapper input {
+        font-size: 14px;
+    }
+
+    .auth-card:has(#signupForm) .google-btn {
+        height: 46px;
+    }
+
+    .auth-card:has(#signupForm) .primary-btn {
+        height: 48px;
     }
 }
 

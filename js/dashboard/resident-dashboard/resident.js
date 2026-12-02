@@ -72,6 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentProfile = null;
     let isEditingProfile = false;
     let locationRealtimeChannel = null;
+    const sectionLoadPromises = new Map();
 
     // =========================================
     // HELPER FUNCTIONS
@@ -1016,6 +1017,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!overlay) {
             overlay = document.createElement("div");
             overlay.id = "applicationDetailsOverlay";
+            overlay.className = "resident-complaint-details-overlay";
             overlay.hidden = true;
             document.body.appendChild(overlay);
         }
@@ -1028,7 +1030,9 @@ document.addEventListener("DOMContentLoaded", () => {
             panel.id = "residentApplicationDetails";
             panel.className = "content-panel";
             panel.hidden = true;
-            section.appendChild(panel);
+            document.body.appendChild(panel);
+
+        
         }
 
         panel.replaceChildren();
@@ -1250,6 +1254,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
  
 
+
+    async function loadUnreadNotificationCount(userId) {
+        const { count, error } = await supabase
+            .from("notifications")
+            .select("id", { count: "exact", head: true })
+            .eq("user_id", userId)
+            .eq("is_read", false);
+
+        if (error) {
+            logSupabaseError("Unread notification count", error);
+            return;
+        }
+
+        const badge = document.getElementById("notificationCount");
+        const dot = document.querySelector(".notification-dot");
+
+        if (badge) {
+            badge.textContent = count || 0;
+            badge.hidden = !count;
+        }
+
+        if (dot) {
+            dot.hidden = !count;
+        }
+    }
+
+
+
     // =========================================
     // LOAD NOTIFICATIONS
     // =========================================
@@ -1408,7 +1440,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     if (error) throw error;
 
-                    await loadPersonalNotifications();
                     await loadNotifications(currentUserId);
 
                 } catch (error) {
@@ -1577,6 +1608,45 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    async function loadSectionData(pageId) {
+        if (!currentUserId) return;
+
+        if (sectionLoadPromises.has(pageId)) {
+            return sectionLoadPromises.get(pageId);
+        }
+
+        let tasks = [];
+
+        if (pageId === "notifications") {
+            tasks = [
+                loadNotifications(currentUserId),
+                loadNotices()
+            ];
+        }
+
+        if (pageId === "schemes") {
+            tasks = [
+                loadGovernmentSchemes()
+            ];
+        }
+
+        if (!tasks.length) return;
+
+        const promise = Promise.allSettled(tasks);
+
+        sectionLoadPromises.set(pageId, promise);
+
+        const results = await promise;
+
+        const failed = results.some(result =>
+            result.status === "rejected"
+        );
+
+        if (failed) {
+            sectionLoadPromises.delete(pageId);
+        }
+    }
+
 
 
 
@@ -1609,11 +1679,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const tasks = [
                 ["Applications", loadApplications(user.id)],
                 ["Complaints", loadComplaints(user.id)],
-                
-                ["Notifications", loadNotifications(user.id)],
-                
-                ["Notices", loadNotices()],
-                ["Government Schemes", loadGovernmentSchemes()]
+                ["Unread Notifications", loadUnreadNotificationCount(user.id)]
             ];
 
             const results = await Promise.allSettled(
@@ -1876,7 +1942,7 @@ document.addEventListener("DOMContentLoaded", () => {
             panel.id = "residentComplaintDetails";
             panel.className = "resident-complaint-details-panel content-panel";
             panel.hidden = true;
-            section.appendChild(panel);
+            document.body.appendChild(panel);
         }
 
         panel.replaceChildren();
@@ -2053,6 +2119,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 pageTitle.textContent =
                     selectedPage.dataset.title || "Dashboard";
             }
+
+            loadSectionData(pageId);
 
             // Scroll main content to top
             const mainContent = document.querySelector(".main-content");

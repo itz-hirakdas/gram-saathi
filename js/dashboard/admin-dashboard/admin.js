@@ -1411,7 +1411,7 @@ document.addEventListener("DOMContentLoaded", () => {
     async function loadComplaints() {
         const { data, error } = await supabase
             .from("complaints")
-            .select("id, tracking_id, user_id, subject, description, status, created_at")
+            .select("id, tracking_id, user_id, subject, description, status, admin_reply, created_at")
             .order("created_at", { ascending: false });
 
         if (error) throw error;
@@ -1563,6 +1563,14 @@ document.addEventListener("DOMContentLoaded", () => {
                         <option value="closed">Closed</option>
                     </select>
 
+                    <label for="complaintAdminReply">Reply to Resident</label>
+
+                    <textarea
+                        id="complaintAdminReply"
+                        rows="5"
+                        placeholder="Write an update or response for the resident..."
+                    ></textarea>
+
                     <button class="btn-primary" id="updateComplaintStatus">
                         Update Complaint
                     </button>
@@ -1572,20 +1580,52 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
 
         $("complaintNewStatus").value = item.status || "open";
+        $("complaintAdminReply").value = item.admin_reply || "";
         panel.hidden = false;
 
         $("updateComplaintStatus").addEventListener("click", async () => {
             const newStatus = $("complaintNewStatus").value;
+            const adminReply = $("complaintAdminReply").value.trim();
 
             if (!confirm(`Change complaint status to ${newStatus}?`)) return;
 
             try {
                 const { error } = await supabase
                     .from("complaints")
-                    .update({ status: newStatus })
+                    .update({
+                        status: newStatus,
+                        admin_reply: adminReply || item.admin_reply || null
+                    })
                     .eq("id", id);
 
                 if (error) throw error;
+
+                // Send complaint update email to the resident
+                const { data: emailData, error: emailError } =
+                    await supabase.functions.invoke("send-complaint-update", {
+                        body: {
+                            complaint_id: id
+                        }
+                    });
+
+                console.log("Complaint ID sent for email:", id);
+                console.log("Complaint record:", item);
+
+               if (emailError) {
+                    console.error("Complaint email error:", emailError);
+
+                    try {
+                        const errorDetails = await emailError.context.json();
+                        console.error("EDGE FUNCTION RESPONSE:", errorDetails);
+                    } catch (e) {
+                        console.error("Could not read Edge Function response:", e);
+                    }
+
+                    alert("Complaint updated, but email notification could not be sent.");
+                } else if (emailData?.error) {
+                    console.error("Complaint email error:", emailData.error);
+                    alert("Complaint updated, but email notification failed.");
+                }
 
                 alert("Complaint status updated.");
                 await loadComplaints();

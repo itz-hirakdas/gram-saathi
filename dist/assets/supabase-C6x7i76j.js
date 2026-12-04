@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-B8xr6ykz.js";import{createClient as t}from"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";var n,r,i,a=e((()=>{n=`https://guwnaxiezcyctilwlzhp.supabase.co`,r=`sb_publishable_4kASNIxRVKXfF_910vowSg_ctGc7oKo`,i=t(n,r)}));export{i as n,a as t};

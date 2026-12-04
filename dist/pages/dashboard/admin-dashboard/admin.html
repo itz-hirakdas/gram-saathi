@@ -1,0 +1,876 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gram Saathi Admin Dashboard">
+    <title>Admin Dashboard | Gram Saathi</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script type="module" crossorigin src="/assets/admin-BHn7JT2t.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-B8xr6ykz.js">
+  <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-P2Xu9kJm.js">
+  <link rel="modulepreload" crossorigin href="/assets/supabase-C6x7i76j.js">
+  <link rel="stylesheet" crossorigin href="/assets/admin-BwIbF2db.css">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <h2>Gram Saathi</h2>
+            <span>ADMIN PORTAL</span>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="#dashboard" class="nav-link active" data-page="dashboard">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="#residents" class="nav-link" data-page="residents">
+                <i class="fa-solid fa-users"></i>
+                <span>Residents</span>
+            </a>
+
+            <a href="#locationRequests" class="nav-link" data-page="locationRequests">
+                <i class="fa-solid fa-map-location-dot"></i>
+                <span>Location Change Requests</span>
+            </a>
+
+            <a href="#officers" class="nav-link" data-page="officers">
+                <i class="fa-solid fa-user-tie"></i>
+                <span>Officer Management</span>
+            </a>
+
+            <a href="#applications" class="nav-link" data-page="applications">
+                <i class="fa-solid fa-file-circle-check"></i>
+                <span>Applications</span>
+            </a>
+
+            <a href="#complaints" class="nav-link" data-page="complaints">
+                <i class="fa-solid fa-comment-dots"></i>
+                <span>Complaints</span>
+            </a>
+
+            <a href="#schemes" class="nav-link" data-page="schemes">
+                <i class="fa-solid fa-landmark"></i>
+                <span>Government Schemes</span>
+            </a>
+
+            <a href="#notices" class="nav-link" data-page="notices">
+                <i class="fa-solid fa-bullhorn"></i>
+                <span>Notices</span>
+            </a>
+
+            <a href="#notifications" class="nav-link" data-page="notifications">
+                <i class="fa-solid fa-bell"></i>
+                <span>Notifications</span>
+            </a>
+
+            <a href="#reports" class="nav-link" data-page="reports">
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Reports & Analytics</span>
+            </a>
+
+            <a href="#profile" class="nav-link" data-page="profile">
+                <i class="fa-solid fa-user-shield"></i>
+                <span>Admin Profile</span>
+            </a>
+
+            <a href="#help" class="nav-link" data-page="help">
+                <i class="fa-solid fa-circle-question"></i>
+                <span>Help & Support</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="resident-info">
+                <div class="resident-initials">AD</div>
+                <div>
+                    <strong data-admin-name>Administrator</strong>
+                    <small>System Admin</small>
+                </div>
+            </div>
+
+            <a href="../../../pages/auth/login.html" id="logoutButton" class="nav-link logout-link">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="top-header">
+
+            <div class="header-left">
+                <h2 id="currentPageTitle">Dashboard</h2>
+                <p id="currentDate"></p>
+            </div>
+
+            <div class="header-right">
+                <a href="#notifications" class="header-notification">
+                    <i class="fa-solid fa-bell"></i>
+                    <span id="notificationCount">0</span>
+                </a>
+
+                <div class="header-profile">
+                    <div class="resident-initials">AD</div>
+                    <span data-admin-name>Administrator</span>
+                </div>
+            </div>
+
+        </header>
+
+        <div class="page-content">
+
+            <div id="dashboardMessage" class="dashboard-message" hidden></div>
+
+            <!-- =====================================
+                 DASHBOARD OVERVIEW
+            ====================================== -->
+            <section class="page-view active" id="dashboard" data-title="Admin Dashboard">
+
+                <div class="welcome-section">
+                    <div>
+                        <h1>Welcome, <span id="welcomeAdminName">Administrator</span>!</h1>
+                        <p>Manage residents, government services and village activities from one place.</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                        <div>
+                            <p>Total Residents</p>
+                            <h2 id="totalResidents">0</h2>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-file-lines"></i></div>
+                        <div>
+                            <p>Total Applications</p>
+                            <h2 id="totalApplications">0</h2>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+                        <div>
+                            <p>Pending Applications</p>
+                            <h2 id="pendingApplications">0</h2>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div>
+                            <p>Open Complaints</p>
+                            <h2 id="openComplaints">0</h2>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Administrative Overview</h2>
+                        <p>Quick access to important management tasks.</p>
+                    </div>
+                </div>
+
+                <div class="quick-services">
+
+                    <a href="#applications" class="service-card">
+                        <i class="fa-solid fa-file-circle-check"></i>
+                        <h3>Review Applications</h3>
+                        <p>Review and process resident applications.</p>
+                    </a>
+
+                    <a href="#complaints" class="service-card">
+                        <i class="fa-solid fa-comments"></i>
+                        <h3>Manage Complaints</h3>
+                        <p>Respond to village complaints.</p>
+                    </a>
+
+                    <a href="#residents" class="service-card">
+                        <i class="fa-solid fa-users"></i>
+                        <h3>Manage Residents</h3>
+                        <p>View registered resident accounts.</p>
+                    </a>
+
+                    <a href="#notices" class="service-card">
+                        <i class="fa-solid fa-bullhorn"></i>
+                        <h3>Publish Notice</h3>
+                        <p>Share important village announcements.</p>
+                    </a>
+
+                </div>
+
+                <div class="content-panel">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Recent Applications</h2>
+                            <p>Latest applications submitted by residents.</p>
+                        </div>
+                        <a href="#applications" class="btn-primary">View All</a>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Application ID</th>
+                                    <th>Service</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentApplicationsBody">
+                                <tr><td colspan="4">Loading applications...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 RESIDENT MANAGEMENT
+            ====================================== -->
+            <section class="page-view" id="residents" data-title="Resident Management">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Resident Management</h2>
+                        <p>View and manage registered residents.</p>
+                    </div>
+                </div>
+
+                <div class="content-panel">
+
+                    <div class="admin-toolbar">
+                        <input type="search" id="residentSearch" placeholder="Search by name or email...">
+
+                        <select id="residentRoleFilter">
+                            <option value="all">All Accounts</option>
+                            <option value="resident">Residents</option>
+                            <option value="admin">Administrators</option>
+                        </select>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Role</th>
+                                    <th>Registered</th>
+                                </tr>
+                            </thead>
+                            <tbody id="residentsTableBody">
+                                <tr><td colspan="5">Loading residents...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- LOCATION CHANGE REQUESTS -->
+            <section class="page-view" id="locationRequests" data-title="Location Change Requests">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Location Change Requests</h2>
+                        <p>Review and manage residents' location change requests.</p>
+                    </div>
+                </div>
+
+                <div class="content-panel">
+
+                    <div class="admin-toolbar">
+                        <select id="locationRequestStatusFilter">
+                            <option value="pending">Pending Requests</option>
+                            <option value="all">All Requests</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Resident</th>
+                                    <th>Current Location</th>
+                                    <th>Requested Location</th>
+                                    <th>Submitted</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="locationRequestsTableBody">
+                                <tr>
+                                    <td colspan="6">Loading location requests...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+                <div class="content-panel" id="locationRequestDetailsPanel" hidden>
+                    <h2>Review Location Request</h2>
+                    <div id="locationRequestDetailsContent"></div>
+                </div>
+
+            </section>
+
+
+
+
+            <!-- =====================================
+                OFFICER MANAGEMENT
+            ====================================== -->
+            <section class="page-view" id="officers" data-title="Officer Management">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Officer Management</h2>
+                        <p>Create officers and assign their administrative jurisdictions.</p>
+                    </div>
+                </div>
+
+                <div class="content-panel">
+                    <h2>Create New Officer</h2>
+
+                    <form id="officerForm">
+
+                        <div class="form-group">
+                            <label for="officerFullName">Full Name</label>
+                            <input type="text" id="officerFullName" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="officerEmail">Email Address</label>
+                            <input type="email" id="officerEmail" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="officerPhone">Phone Number</label>
+                            <input type="tel" id="officerPhone" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="officerPassword">Initial Password</label>
+                            <input type="password" id="officerPassword"
+                                minlength="8" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="officerLevel">Officer Level</label>
+                            <select id="officerLevel" required>
+                                <option value="">Select Officer Level</option>
+                                <option value="gp">Gram Panchayat Officer</option>
+                                <option value="block">Block Officer</option>
+                                <option value="district">District Officer</option>
+                                <option value="state">State Officer</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="officerState">State</label>
+                            <select id="officerState" required>
+                                <option value="West Bengal" selected>West Bengal</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="officerDistrictGroup" hidden>
+                            <label for="officerDistrict">District</label>
+                            <select id="officerDistrict" required disabled>
+                                <option value="">Select District</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="officerBlockGroup" hidden>
+                            <label for="officerBlock">Block</label>
+                            <select id="officerBlock" required disabled>
+                                <option value="">Select Block</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="officerGPGroup" hidden>
+                            <label for="officerGP">Gram Panchayat</label>
+                            <select id="officerGP" required disabled>
+                                <option value="">Select Gram Panchayat</option>
+                            </select>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" id="createOfficerButton"
+                                class="btn-primary">
+                                Create Officer Account
+                            </button>
+                        </div>
+
+                        <p id="officerMessage" hidden></p>
+
+                    </form>
+                </div>
+
+                <div class="content-panel">
+                    <h2>Registered Officers</h2>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Officer Level</th>
+                                    <th>Jurisdiction</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="officersTableBody">
+                                <tr>
+                                    <td colspan="4">Loading officers...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 APPLICATION MANAGEMENT
+            ====================================== -->
+            <section class="page-view" id="applications" data-title="Application Management">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Application Management</h2>
+                        <p>Review and process resident service applications.</p>
+                    </div>
+                </div>
+
+                <div class="content-panel">
+
+                    <div class="admin-toolbar">
+                        <input type="search" id="applicationSearch" placeholder="Search application number...">
+
+                        <select id="applicationStatusFilter">
+                            <option value="all">All Statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="in_progress">In Progress</option>
+                        </select>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Application No.</th>
+                                    <th>Resident</th>
+                                    <th>Service</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applicationsTableBody">
+                                <tr><td colspan="6">Loading applications...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+                <div class="content-panel" id="applicationDetailsPanel" hidden>
+                    <h2>Application Details</h2>
+                    <div id="applicationDetailsContent"></div>
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 COMPLAINT MANAGEMENT
+            ====================================== -->
+            <section class="page-view" id="complaints" data-title="Complaint Management">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Complaint Management</h2>
+                        <p>Review, track and resolve resident complaints.</p>
+                    </div>
+                </div>
+
+                <div class="content-panel">
+
+                    <div class="admin-toolbar">
+                        <input type="search" id="complaintSearch" placeholder="Search complaints...">
+
+                        <select id="complaintStatusFilter">
+                            <option value="all">All Complaints</option>
+                            <option value="open">Open</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="resolved">Resolved</option>
+                            <option value="closed">Closed</option>
+                        </select>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tracking ID</th>
+                                    <th>Subject</th>
+                                    <th>Resident ID</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="complaintsTableBody">
+                                <tr><td colspan="6">Loading complaints...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+                <div class="content-panel" id="complaintDetailsPanel" hidden>
+                    <h2>Complaint Details</h2>
+                    <div id="complaintDetailsContent"></div>
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 GOVERNMENT SCHEMES
+            ====================================== -->
+            <section class="page-view" id="schemes" data-title="Government Schemes">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Government Schemes</h2>
+                        <p>Create and manage government scheme information.</p>
+                    </div>
+                </div>
+
+                <div class="content-panel">
+
+                    <form id="schemeForm">
+
+                        <input type="hidden" id="schemeId">
+
+                        <div class="form-group">
+                            <label for="schemeTitle">Scheme Title</label>
+                            <input type="text" id="schemeTitle" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="schemeCategory">Category</label>
+                            <input type="text" id="schemeCategory" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="schemeDescription">Description</label>
+                            <textarea id="schemeDescription" rows="4" required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="schemeEligibility">Eligibility</label>
+                            <textarea id="schemeEligibility" rows="2"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="schemeBenefits">Benefits</label>
+                            <textarea id="schemeBenefits" rows="2"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="schemeDocuments">Documents Required</label>
+                            <textarea id="schemeDocuments" rows="2"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="schemeLink">Application Link</label>
+                            <input type="url" id="schemeLink">
+                        </div>
+
+                        <label class="admin-checkbox">
+                            <input type="checkbox" id="schemePublished">
+                            Publish scheme
+                        </label>
+
+                        <div class="form-actions">
+                            <button type="submit" id="saveSchemeButton" class="btn-primary">Save Scheme</button>
+                            <button type="button" id="cancelSchemeEdit" class="btn-secondary" hidden>Cancel</button>
+                        </div>
+
+                        <p id="schemeMessage" hidden></p>
+
+                    </form>
+
+                </div>
+
+                <div class="content-panel">
+                    <h2>Existing Schemes</h2>
+                    <div id="adminSchemesList">Loading schemes...</div>
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 NOTICE MANAGEMENT
+            ====================================== -->
+            <section class="page-view" id="notices" data-title="Notice Management">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Notice Management</h2>
+                        <p>Create and publish village announcements.</p>
+                    </div>
+                </div>
+
+                <div class="content-panel">
+
+                    <form id="noticeForm">
+
+                        <input type="hidden" id="noticeId">
+
+                        <div class="form-group">
+                            <label for="noticeTitle">Notice Title</label>
+                            <input type="text" id="noticeTitle" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="noticeDescription">Notice Description</label>
+                            <textarea id="noticeDescription" rows="5" required></textarea>
+                        </div>
+
+                        <label class="admin-checkbox">
+                            <input type="checkbox" id="noticePublished">
+                            Publish notice
+                        </label>
+
+                        <div class="form-actions">
+                            <button type="submit" id="saveNoticeButton" class="btn-primary">Publish Notice</button>
+                            <button type="button" id="cancelNoticeEdit" class="btn-secondary" hidden>Cancel</button>
+                        </div>
+
+                        <p id="noticeMessage" hidden></p>
+
+                    </form>
+
+                </div>
+
+                <div class="content-panel">
+                    <h2>Existing Notices</h2>
+                    <div id="adminNoticesList">Loading notices...</div>
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 NOTIFICATIONS
+            ====================================== -->
+            <section class="page-view" id="notifications" data-title="Notifications">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Send Notifications</h2>
+                        <p>Send important updates to residents.</p>
+                    </div>
+                </div>
+
+                <div class="content-panel">
+
+                    <form id="adminNotificationForm">
+
+                        <div class="form-group">
+                            <label for="notificationTitle">Notification Title</label>
+                            <input type="text" id="notificationTitle" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notificationMessage">Message</label>
+                            <textarea id="notificationMessage" rows="4" required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notificationAudience">Send To</label>
+                            <select id="notificationAudience">
+                                <option value="all">All Residents</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" id="sendNotificationButton" class="btn-primary">
+                            Send Notification
+                        </button>
+
+                        <p id="adminNotificationMessage" hidden></p>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 REPORTS & ANALYTICS
+            ====================================== -->
+            <section class="page-view" id="reports" data-title="Reports & Analytics">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Reports & Analytics</h2>
+                        <p>Monitor village service activity and performance.</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <div>
+                            <p>Approved Applications</p>
+                            <h2 id="reportApproved">0</h2>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div>
+                            <p>Rejected Applications</p>
+                            <h2 id="reportRejected">0</h2>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div>
+                            <p>Resolved Complaints</p>
+                            <h2 id="reportResolved">0</h2>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="content-panel">
+                    <h2>Application Status Summary</h2>
+                    <div id="applicationReport">Loading report...</div>
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 ADMIN PROFILE
+            ====================================== -->
+            <section class="page-view" id="profile" data-title="Admin Profile">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Administrator Profile</h2>
+                        <p>Your account information.</p>
+                    </div>
+                </div>
+
+                <div class="content-panel">
+
+                    <div class="profile-details">
+
+                        <div class="profile-row">
+                            <strong>Full Name</strong>
+                            <span id="adminProfileName">Loading...</span>
+                        </div>
+
+                        <div class="profile-row">
+                            <strong>Email</strong>
+                            <span id="adminProfileEmail">Loading...</span>
+                        </div>
+
+                        <div class="profile-row">
+                            <strong>Phone</strong>
+                            <span id="adminProfilePhone">Not provided</span>
+                        </div>
+
+                        <div class="profile-row">
+                            <strong>Account Role</strong>
+                            <span class="status approved">Administrator</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 HELP & SUPPORT
+            ====================================== -->
+            <section class="page-view" id="help" data-title="Help & Support">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Help & Support</h2>
+                        <p>Need assistance with the administration portal?</p>
+                    </div>
+                </div>
+
+                <div class="content-panel">
+                    <h3>Administrator Support</h3>
+                    <p>For technical assistance, contact the Gram Saathi support team.</p>
+                    <p>
+                        Email:
+                        <a href="mailto:support@gram-saathi-wb.online">
+                            support@gram-saathi-wb.online
+                        </a>
+                    </p>
+                </div>
+
+            </section>
+
+        </div>
+
+        <footer class="dashboard-footer">
+            <p>© 2026 Gram Saathi. All rights reserved.</p>
+            <span>Administrator Portal</span>
+        </footer>
+
+    </main>
+
+</div>
+
+
+</body>
+</html>
+

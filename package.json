@@ -22,6 +22,13 @@
   },
   "homepage": "https://github.com/itz-hirakdas/gram-saathi#readme",
   "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
     "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
   }
 }

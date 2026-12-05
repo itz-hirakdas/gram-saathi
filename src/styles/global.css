@@ -1,0 +1,58 @@
+
+/* =====================================
+   GRAM SAATHI - GLOBAL STYLES
+   Vite + React
+===================================== */
+
+:root {
+    font-family: "Inter", Arial, sans-serif;
+    color: #202b36;
+    background: #f4f6f8;
+
+    --primary: #176b43;
+    --primary-dark: #105333;
+    --primary-light: #eaf5ee;
+    --secondary: #d9a441;
+
+    --background: #f4f6f8;
+    --surface: #ffffff;
+    --text: #202b36;
+    --muted: #687581;
+    --border: #e1e6eb;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    background: var(--background);
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+#root {
+    min-height: 100vh;
+}

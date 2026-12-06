@@ -288,8 +288,11 @@ function Home() {
                         className="brand"
                         aria-label="Gram Saathi home"
                     >
-                        <span className="brand__mark">✦</span>
-                        <span className="brand__word">Gram Saathi</span>
+                        <img
+                            src="/gram-saathi-logo.png"
+                            alt="Gram Saathi"
+                            className="brand__logo"
+                        />
                     </a>
 
                     <button
@@ -312,10 +315,10 @@ function Home() {
                     >
                         <div className="nav-links">
                             <a href="#home">Home</a>
-                            <a href="#about">About</a>
                             <a href="#services">Services</a>
                             <a href="#how-it-works">How It Works</a>
                             <a href="#faq">FAQs</a>
+                            <a href="#our-team">Our Team</a>
                             <a href="#contact">Contact</a>
                         </div>
 
@@ -621,33 +624,128 @@ function Home() {
                 </section>
 
                 
-                <section className="section contact" id="contact">
-                    <div className="container contact__inner">
-                        <div>
-                            <span className="eyebrow">Contact</span>
-                            <h2>Need help using Gram Saathi?</h2>
-                            <p>
-                                For portal-related assistance, contact our support team.
+                {/* Our Team */}
+                <section className="section team-section" id="our-team">
+                    <div className="container">
+                        <div className="section-head">
+                            <span className="eyebrow">OUR TEAM</span>
+                            <h2>The People Behind Gram Saathi.</h2>
+                            <p className="section-lead">
+                                Meet the people working to make citizen services
+                                more accessible through Gram Saathi.
                             </p>
                         </div>
 
-                        <a
-                            href="mailto:support@gram-saathi-wb.online"
-                            className="contact__email"
-                        >
-                            support@gram-saathi-wb.online →
-                        </a>
+                        <div className="team-grid">
+                            <article className="team-card" data-reveal>
+                                <div className="team-card__avatar">
+                                    <span>01</span>
+                                </div>
+                                <div className="team-card__content">
+                                    <span className="team-card__role">
+                                        Designation
+                                    </span>
+                                    <h3>Team Member 1</h3>
+                                    <p>
+                                        Introduction coming soon.
+                                    </p>
+                                </div>
+                            </article>
+
+                            <article className="team-card" data-reveal>
+                                <div className="team-card__avatar">
+                                    <span>02</span>
+                                </div>
+                                <div className="team-card__content">
+                                    <span className="team-card__role">
+                                        Designation
+                                    </span>
+                                    <h3>Team Member 2</h3>
+                                    <p>
+                                        Introduction coming soon.
+                                    </p>
+                                </div>
+                            </article>
+                        </div>
                     </div>
                 </section>
+                
+
+
+                
+                {/* Contact Section */}
+                <section className="section contact-section" id="contact">
+                    <div className="container">
+                        <div className="contact-panel">
+                            <div className="contact-panel__content">
+                                <span className="eyebrow">GET IN TOUCH</span>
+
+                                <h2>
+                                    We're here to
+                                    <span> help you.</span>
+                                </h2>
+
+                                <p>
+                                    Have questions about Gram Saathi or need assistance
+                                    using the portal? Our support team is here to help
+                                    you with your queries.
+                                </p>
+
+                                <Link to="/login" className="contact-panel__button">
+                                    Contact Through Your Account <span>→</span>
+                                </Link>
+                            </div>
+
+                            <div className="contact-panel__card">
+                                <div className="contact-panel__icon">✉</div>
+
+                                <span className="contact-panel__label">
+                                    EMAIL SUPPORT
+                                </span>
+
+                                <h3>Let's talk.</h3>
+
+                                <p>
+                                    Send us an email for portal-related assistance.
+                                </p>
+
+                                <a
+                                    href="mailto:support@gram-saathi-wb.online"
+                                    className="contact-panel__email"
+                                >
+                                    support@gram-saathi-wb.online
+                                    <span>↗</span>
+                                </a>
+
+                                <div className="contact-panel__note">
+                                    <span>✓</span>
+                                    We're happy to hear from you.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
             </main>
 
+            
             <footer className="site-footer">
+                <div className="footer__decoration" aria-hidden="true"></div>
+
                 <div className="container footer__top">
+                    {/* Brand */}
                     <div className="footer__brand">
-                        <a href="#home" className="brand brand--foot">
-                            <span className="brand__mark">✦</span>
-                            <span className="brand__word">Gram Saathi</span>
+                        <a href="#home" className="footer__logo-link" aria-label="Gram Saathi home">
+                            <img
+                                src="/gram-saathi-logo.png"
+                                alt="Gram Saathi"
+                                className="footer__logo"
+                            />
                         </a>
+
+                        <p className="footer__tagline">
+                            Together for a Better West Bengal.
+                        </p>
 
                         <p className="footer__blurb">
                             A digital gateway designed to make citizen services
@@ -655,14 +753,15 @@ function Home() {
                         </p>
                     </div>
 
+                    {/* Footer navigation */}
                     <div className="footer__cols">
                         <div className="footer__col">
                             <h4>Explore</h4>
                             <ul>
-                                <li><a href="#about">About Us</a></li>
                                 <li><a href="#services">Citizen Services</a></li>
                                 <li><a href="#how-it-works">How It Works</a></li>
                                 <li><a href="#faq">Frequently Asked Questions</a></li>
+                                <li><a href="#our-team">Our Team</a></li>
                             </ul>
                         </div>
 
@@ -686,15 +785,26 @@ function Home() {
                             </ul>
                         </div>
                     </div>
+
+                    
                 </div>
 
-                <div className="container footer__bottom">
-                    <p>
-                        © {new Date().getFullYear()} Gram Saathi. All rights reserved.
-                    </p>
-                    <p>Designed for the citizens of West Bengal.</p>
+                {/* Copyright */}
+                <div className="footer__bottom">
+                    <div className="container footer__bottom-inner">
+                        <p>
+                            © {new Date().getFullYear()} Gram Saathi. All rights reserved.
+                        </p>
+
+                        <p className="footer__bottom-message">
+                            <span></span>
+                            Designed for the citizens of West Bengal.
+                            <span></span>
+                        </p>
+                    </div>
                 </div>
             </footer>
+
         </>
     );
 }

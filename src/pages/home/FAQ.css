@@ -382,3 +382,9 @@
         max-width: 280px;
     }
 }
+
+
+/* FAQ Section Background */
+.public-faq-page {
+    background: #FFFAF3;
+}

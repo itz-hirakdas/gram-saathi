@@ -14,3 +14,6 @@ supabase/.temp/
 supabase/.branches/
 supabase/.env
 supabase/.env.*
+
+# Production build output
+dist/

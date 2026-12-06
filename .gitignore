@@ -1,4 +1,5 @@
-﻿# Environment variables and secrets
+﻿
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
@@ -15,9 +16,5 @@ supabase/.branches/
 supabase/.env
 supabase/.env.*
 
-<<<<<<< HEAD
 # Production build output
 dist/
-=======
-dist/
->>>>>>> origin/react-migration

@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import SEO from "../../SEO.jsx";
 import "./Home.css";
 import "./FAQ.css";
 
@@ -275,6 +276,13 @@ function Home() {
 
     return (
         <>
+            <SEO
+                title="Gram Saathi | West Bengal"
+                description="Discover Gram Saathi, a student-developed digital platform for exploring citizen services, government scheme information, public notices and complaint assistance in West Bengal."
+                robots="index, follow"
+                canonical="https://www.gram-saathi-wb.online/"
+            />
+
             <a className="skip-link" href="#main">
                 Skip to content
             </a>
@@ -342,7 +350,7 @@ function Home() {
                     </span>
 
                     <span className="hero-notice__message">
-                        Gram Saathi is a student project developed for the Seva First Innovation Challenge 2026 by Hirakjyoti Das, a Diploma student in Computer Science & Technology at Alipurduar Damanpur Government Polytechnic. This project is created for educational and innovation purposes and is not an official website of the Government of West Bengal or the Government of India.
+                        Gram  Saathi  is  a  student  project  developed  for  the  Seva First Innovation Challenge 2026 by Hirakjyoti Das, a Diploma student in Computer Science & Technology at Alipurduar Damanpur Government Polytechnic. This project is created for educational and innovation purposes and is not an official website of the Government of West Bengal or the Government of India.
                     </span>
 
                     <span className="hero-notice__separator">✦</span>

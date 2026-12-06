@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
+import SEO from "../../SEO.jsx";
 import "../../../css/auth/signup.css";
 
 const dashboardRoutes = {
@@ -186,6 +187,12 @@ export default function Signup() {
 
     return (
         <div className="auth-page">
+            <SEO
+                title="Create Account | Gram Saathi"
+                description="Create a Gram Saathi account to access available resident services."
+                robots="noindex, nofollow"
+                canonical="https://www.gram-saathi-wb.online/signup"
+            />
 
             <div className="background-effects" aria-hidden="true">
                 <span className="glow glow-one"></span>

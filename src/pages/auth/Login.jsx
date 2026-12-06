@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
+import SEO from "../../SEO.jsx";
 import "../../../css/auth/login.css";
 
 const dashboardRoutes = {
@@ -169,6 +170,12 @@ export default function Login() {
 
     return (
         <div className="auth-page">
+            <SEO
+                title="Login | Gram Saathi"
+                description="Sign in to your Gram Saathi account to access resident services."
+                robots="noindex, nofollow"
+                canonical="https://www.gram-saathi-wb.online/login"
+            />
 
             <div className="background-effects" aria-hidden="true">
                 <span className="glow glow-one"></span>

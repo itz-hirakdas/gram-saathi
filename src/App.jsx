@@ -4,6 +4,7 @@ import ResidentDashboard from "./pages/dashboards/resident/ResidentDashboard";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Home from "./pages/home/Home.jsx";
 import Login from "./pages/auth/Login.jsx";
+import SEO from "./SEO.jsx";
 
 function Dashboard({ title }) {
     return <h1>{title}</h1>;
@@ -13,29 +14,72 @@ function App() {
     return (
         <Routes>
             <Route path="/" element={<Home />} />
+
             <Route path="/login" element={<Login />} />
+
             <Route path="/signup" element={<Signup />} />
 
-            <Route path="/resident" element={<ResidentDashboard />} />
+            <Route
+                path="/resident"
+                element={
+                    <>
+                        <SEO
+                            title="Resident Dashboard | Gram Saathi"
+                            robots="noindex, nofollow"
+                        />
+                        <ResidentDashboard />
+                    </>
+                }
+            />
+
             <Route
                 path="/admin"
-                element={<Dashboard title="Admin Dashboard" />}
+                element={
+                    <>
+                        <SEO title="Admin Dashboard | Gram Saathi" robots="noindex, nofollow" />
+                        <Dashboard title="Admin Dashboard" />
+                    </>
+                }
             />
+
             <Route
                 path="/gp"
-                element={<Dashboard title="GP Officer Dashboard" />}
+                element={
+                    <>
+                        <SEO title="GP Officer Dashboard | Gram Saathi" robots="noindex, nofollow" />
+                        <Dashboard title="GP Officer Dashboard" />
+                    </>
+                }
             />
+
             <Route
                 path="/block"
-                element={<Dashboard title="Block Officer Dashboard" />}
+                element={
+                    <>
+                        <SEO title="Block Officer Dashboard | Gram Saathi" robots="noindex, nofollow" />
+                        <Dashboard title="Block Officer Dashboard" />
+                    </>
+                }
             />
+
             <Route
                 path="/district"
-                element={<Dashboard title="District Officer Dashboard" />}
+                element={
+                    <>
+                        <SEO title="District Officer Dashboard | Gram Saathi" robots="noindex, nofollow" />
+                        <Dashboard title="District Officer Dashboard" />
+                    </>
+                }
             />
+
             <Route
                 path="/state"
-                element={<Dashboard title="State Officer Dashboard" />}
+                element={
+                    <>
+                        <SEO title="State Officer Dashboard | Gram Saathi" robots="noindex, nofollow" />
+                        <Dashboard title="State Officer Dashboard" />
+                    </>
+                }
             />
 
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -15,5 +15,9 @@ supabase/.branches/
 supabase/.env
 supabase/.env.*
 
+<<<<<<< HEAD
 # Production build output
 dist/
+=======
+dist/
+>>>>>>> origin/react-migration

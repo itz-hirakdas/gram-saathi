@@ -342,9 +342,7 @@ function Home() {
                     </span>
 
                     <span className="hero-notice__message">
-                        Gram Saathi is a student project developed for educational
-                        purposes. It is not an official website of the Government
-                        of West Bengal or the Government of India.
+                        Gram Saathi is a student project developed for the Seva First Innovation Challenge 2026 by Hirakjyoti Das, a Diploma student in Computer Science & Technology at Alipurduar Damanpur Government Polytechnic. This project is created for educational and innovation purposes and is not an official website of the Government of West Bengal or the Government of India.
                     </span>
 
                     <span className="hero-notice__separator">✦</span>

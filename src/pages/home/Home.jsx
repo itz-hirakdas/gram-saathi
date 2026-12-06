@@ -18,7 +18,7 @@ const faqs = [
     {
         category: "About Gram Saathi",
         question: "Is Gram Saathi WB an official West Bengal Government website?",
-        answer: "Gram Saathi WB is a citizen-service portal. Do not treat it as an official government website unless its government affiliation is independently established. For authoritative government information, verify details through the relevant official West Bengal Government department.",
+        answer: "Gram Saathi WB is a citizen-service portal. It is not an official government website. For authoritative government information, verify details through the relevant official West Bengal Government department.",
     },
     {
         category: "Online Citizen Services",
@@ -245,7 +245,6 @@ function Home() {
         { icon: "▤", color: "mint", title: "Public Notices" }
     ];
 
-    
     const steps = [
         {
             number: "01",
@@ -270,7 +269,6 @@ function Home() {
         }
     ];
 
-
     const faqCategories = [
         ...new Set(faqs.map(faq => faq.category))
     ];
@@ -281,6 +279,7 @@ function Home() {
                 Skip to content
             </a>
 
+            {/* Navigation */}
             <header className="site-header" id="siteHeader">
                 <div className="container nav-bar">
                     <a
@@ -323,17 +322,11 @@ function Home() {
                         </div>
 
                         <div className="nav-cta">
-                            <Link
-                                className="link-quiet"
-                                to="/login"
-                            >
+                            <Link className="link-quiet" to="/login">
                                 Log In
                             </Link>
 
-                            <Link
-                                className="btn btn-gold"
-                                to="/signup"
-                            >
+                            <Link className="btn btn-gold" to="/signup">
                                 Register
                             </Link>
                         </div>
@@ -341,7 +334,25 @@ function Home() {
                 </div>
             </header>
 
+            {/* Important Notice — directly below navigation */}
+            <div className="hero-notice" role="note">
+                <div className="hero-notice__track">
+                    <span className="hero-notice__label">
+                        IMPORTANT NOTICE
+                    </span>
+
+                    <span className="hero-notice__message">
+                        Gram Saathi is a student project developed for educational
+                        purposes. It is not an official website of the Government
+                        of West Bengal or the Government of India.
+                    </span>
+
+                    <span className="hero-notice__separator">✦</span>
+                </div>
+            </div>
+
             <main id="main">
+                {/* Hero */}
                 <section className="hero" id="home">
                     <div className="hero__grid-bg"></div>
 
@@ -474,6 +485,7 @@ function Home() {
                     </div>
                 </section>
 
+                {/* Highlights */}
                 <section className="highlights">
                     <div className="container highlights__grid">
                         <div>
@@ -499,8 +511,7 @@ function Home() {
                     </div>
                 </section>
 
-               
-
+                {/* Services */}
                 <section className="section features" id="services">
                     <div className="container">
                         <div className="section-head">
@@ -528,9 +539,7 @@ function Home() {
                     </div>
                 </section>
 
-               
-
-                
+                {/* How It Works */}
                 <section className="section how" id="how-it-works">
                     <div className="container">
                         <div className="section-head">
@@ -556,13 +565,8 @@ function Home() {
                                 </article>
                             ))}
                         </div>
-
-                       
                     </div>
                 </section>
-
-
-                
 
                 {/* Frequently Asked Questions */}
                 <section className="public-faq-page" id="faq">
@@ -623,7 +627,6 @@ function Home() {
                     </div>
                 </section>
 
-                
                 {/* Our Team */}
                 <section className="section team-section" id="our-team">
                     <div className="container">
@@ -646,9 +649,7 @@ function Home() {
                                         Designation
                                     </span>
                                     <h3>Team Member 1</h3>
-                                    <p>
-                                        Introduction coming soon.
-                                    </p>
+                                    <p>Introduction coming soon.</p>
                                 </div>
                             </article>
 
@@ -661,18 +662,13 @@ function Home() {
                                         Designation
                                     </span>
                                     <h3>Team Member 2</h3>
-                                    <p>
-                                        Introduction coming soon.
-                                    </p>
+                                    <p>Introduction coming soon.</p>
                                 </div>
                             </article>
                         </div>
                     </div>
                 </section>
-                
 
-
-                
                 {/* Contact Section */}
                 <section className="section contact-section" id="contact">
                     <div className="container">
@@ -725,17 +721,19 @@ function Home() {
                         </div>
                     </div>
                 </section>
-
             </main>
 
-            
+            {/* Footer */}
             <footer className="site-footer">
                 <div className="footer__decoration" aria-hidden="true"></div>
 
                 <div className="container footer__top">
-                    {/* Brand */}
                     <div className="footer__brand">
-                        <a href="#home" className="footer__logo-link" aria-label="Gram Saathi home">
+                        <a
+                            href="#home"
+                            className="footer__logo-link"
+                            aria-label="Gram Saathi home"
+                        >
                             <img
                                 src="/gram-saathi-logo.png"
                                 alt="Gram Saathi"
@@ -753,7 +751,6 @@ function Home() {
                         </p>
                     </div>
 
-                    {/* Footer navigation */}
                     <div className="footer__cols">
                         <div className="footer__col">
                             <h4>Explore</h4>
@@ -785,11 +782,8 @@ function Home() {
                             </ul>
                         </div>
                     </div>
-
-                    
                 </div>
 
-                {/* Copyright */}
                 <div className="footer__bottom">
                     <div className="container footer__bottom-inner">
                         <p>
@@ -804,7 +798,6 @@ function Home() {
                     </div>
                 </div>
             </footer>
-
         </>
     );
 }

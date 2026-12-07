@@ -2,12 +2,13 @@
 import "./FAQ.css";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import SEO from "../../SEO.jsx";
 
 const faqs = [
     {
         category: "About Gram Saathi",
         question: "What is Gram Saathi WB?",
-        answer: "Gram Saathi WB is a digital citizen-service portal designed to help residents access information about available services, government schemes, public announcements and complaint facilities. Residents can also manage their submitted applications through their accounts.",
+        answer: "Gram Saathi WB is a student-developed digital platform created for the Seva First Innovation Challenge 2026. It brings together information about citizen services, government schemes, public notices, applications and complaint assistance in West Bengal. It is an educational project, not an official government website.",
     },
     {
         category: "About Gram Saathi",
@@ -17,7 +18,7 @@ const faqs = [
     {
         category: "About Gram Saathi",
         question: "Is Gram Saathi WB an official West Bengal Government website?",
-        answer: "Gram Saathi WB is a citizen-service portal. Do not treat it as an official government website unless its government affiliation is independently established. For authoritative government information, verify details through the relevant official West Bengal Government department.",
+        answer: "No. Gram Saathi WB is a student-developed educational project created for the Seva First Innovation Challenge 2026. It is not affiliated with or operated by the Government of West Bengal or the Government of India. For official information and services, visit the relevant government department's website.",
     },
     {
         category: "Online Citizen Services",
@@ -73,38 +74,8 @@ const faqs = [
 
 function FAQ() {
     useEffect(() => {
-        document.title = "Frequently Asked Questions | Gram Saathi WB";
-
-        const description =
-            "Find answers about Gram Saathi WB, online citizen services in West Bengal, government schemes, application tracking and complaint registration.";
-
-        let metaDescription = document.querySelector(
-            'meta[name="description"]'
-        );
-
-        if (!metaDescription) {
-            metaDescription = document.createElement("meta");
-            metaDescription.name = "description";
-            document.head.appendChild(metaDescription);
-        }
-
-        metaDescription.content = description;
-
-        const canonicalUrl = "https://www.gram-saathi-wb.online/faq";
-
-        let canonical = document.querySelector(
-            'link[rel="canonical"]'
-        );
-
-        if (!canonical) {
-            canonical = document.createElement("link");
-            canonical.rel = "canonical";
-            document.head.appendChild(canonical);
-        }
-
-        canonical.href = canonicalUrl;
-
         const elements = document.querySelectorAll("[data-faq-reveal]");
+
         const reducedMotion = window.matchMedia(
             "(prefers-reduced-motion: reduce)"
         ).matches;
@@ -137,74 +108,104 @@ function FAQ() {
 
     const categories = [...new Set(faqs.map((faq) => faq.category))];
 
+    const faqSchema = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": faqs.map((faq) => ({
+            "@type": "Question",
+            "name": faq.question,
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": faq.answer,
+            },
+        })),
+    };
+
     return (
-        <main className="public-faq-page">
-            <section className="public-faq-hero" data-faq-reveal>
-                <span className="public-faq-eyebrow">
-                    GRAM SAATHI WB HELP CENTRE
-                </span>
+        <>
+            <SEO
+                title="Frequently Asked Questions | Gram Saathi WB"
+                description="Get answers about Gram Saathi WB, a student-developed digital platform for West Bengal. Learn about citizen services, government schemes, online applications, complaint registration and tracking."
+                robots="index, follow"
+                canonical="https://www.gram-saathi-wb.online/faq"
+                image="https://www.gram-saathi-wb.online/og-image.png"
+            />
 
-                <h1>Frequently Asked Questions</h1>
+            {/* FAQ Structured Data */}
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(faqSchema),
+                }}
+            />
 
-                <p>
-                    Find helpful answers about Gram Saathi WB, online
-                    citizen services, government schemes, applications
-                    and complaint tracking in West Bengal.
-                </p>
+            <main className="public-faq-page">
+                <section className="public-faq-hero" data-faq-reveal>
+                    <span className="public-faq-eyebrow">
+                        GRAM SAATHI WB HELP CENTRE
+                    </span>
 
-                <div className="public-faq-hero-actions">
-                    <Link to="/" className="public-faq-home-btn">
-                        ← Back to Home
-                    </Link>
+                    <h1>Frequently Asked Questions</h1>
 
-                    <Link to="/login" className="public-faq-cta">
-                        Log In →
-                    </Link>
-                </div>
-
-            </section>
-
-            <section className="public-faq-content">
-                <div className="public-faq-intro" data-faq-reveal>
-                    <h2>How can we help you?</h2>
                     <p>
-                        Browse the questions below to learn how to use
-                        the Gram Saathi WB citizen-service portal.
+                        Find helpful answers about Gram Saathi WB, online
+                        citizen services, government schemes, applications
+                        and complaint tracking in West Bengal.
                     </p>
-                </div>
 
-                {categories.map((category) => (
-                    <section
-                        className="public-faq-category"
-                        data-faq-reveal
-                        key={category}
-                    >
-                        <h2>{category}</h2>
+                    <div className="public-faq-hero-actions">
+                        <Link to="/" className="public-faq-home-btn">
+                            ← Back to Home
+                        </Link>
 
-                        {faqs
-                            .filter((faq) => faq.category === category)
-                            .map((faq) => (
-                                <details
-                                    className="public-faq-item"
-                                    key={faq.question}
-                                >
-                                    <summary>{faq.question}</summary>
-                                    <p>{faq.answer}</p>
-                                </details>
-                            ))}
-                    </section>
-                ))}
+                        <Link to="/login" className="public-faq-cta">
+                            Log In →
+                        </Link>
+                    </div>
+                </section>
 
-                <div className="public-faq-contact" data-faq-reveal>
-                    <h2>Still have questions?</h2>
-                    <p>
-                        Sign in to your account to contact the
-                        Gram Saathi WB support team.
-                    </p>
-                    <a href="/login">Sign In to Get Support →</a>
-                </div>
-            </section>
-        </main>
+                <section className="public-faq-content">
+                    <div className="public-faq-intro" data-faq-reveal>
+                        <h2>How can we help you?</h2>
+                        <p>
+                            Browse the questions below to learn how to use
+                            the Gram Saathi WB citizen-service portal.
+                        </p>
+                    </div>
+
+                    {categories.map((category) => (
+                        <section
+                            className="public-faq-category"
+                            data-faq-reveal
+                            key={category}
+                        >
+                            <h2>{category}</h2>
+
+                            {faqs
+                                .filter((faq) => faq.category === category)
+                                .map((faq) => (
+                                    <details
+                                        className="public-faq-item"
+                                        key={faq.question}
+                                    >
+                                        <summary>{faq.question}</summary>
+                                        <p>{faq.answer}</p>
+                                    </details>
+                                ))}
+                        </section>
+                    ))}
+
+                    <div className="public-faq-contact" data-faq-reveal>
+                        <h2>Still have questions?</h2>
+                        <p>
+                            Sign in to your account to contact the
+                            Gram Saathi WB support team.
+                        </p>
+                        <a href="/login">Sign In to Get Support →</a>
+                    </div>
+                </section>
+            </main>
+        </>
     );
 }
 

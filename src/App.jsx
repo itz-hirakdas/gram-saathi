@@ -5,6 +5,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Home from "./pages/home/Home.jsx";
 import Login from "./pages/auth/Login.jsx";
 import SEO from "./SEO.jsx";
+import FAQ from "./pages/home/FAQ.jsx";
 
 function Dashboard({ title }) {
     return <h1>{title}</h1>;
@@ -14,6 +15,8 @@ function App() {
     return (
         <Routes>
             <Route path="/" element={<Home />} />
+
+            <Route path="/faq" element={<FAQ />} />
 
             <Route path="/login" element={<Login />} />
 

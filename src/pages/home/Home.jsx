@@ -278,9 +278,39 @@ function Home() {
         <>
             <SEO
                 title="Gram Saathi | West Bengal"
-                description="Discover Gram Saathi, a student-developed digital platform for exploring citizen services, government scheme information, public notices and complaint assistance in West Bengal."
+                description="Explore Gram Saathi WB, a student-developed digital platform for West Bengal featuring citizen service information, government schemes, public notices, online applications and complaint tracking."
                 robots="index, follow"
                 canonical="https://www.gram-saathi-wb.online/"
+                image="https://www.gram-saathi-wb.online/og-image.png"
+            />
+
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify({
+                        "@context": "https://schema.org",
+                        "@graph": [
+                            {
+                                "@type": "WebSite",
+                                "@id": "https://www.gram-saathi-wb.online/#website",
+                                "name": "Gram Saathi",
+                                "url": "https://www.gram-saathi-wb.online/",
+                                "description": "A student-developed digital platform for exploring citizen services, government scheme information, public notices and complaint assistance in West Bengal.",
+                                "inLanguage": "en-IN",
+                                "publisher": {
+                                    "@id": "https://www.gram-saathi-wb.online/#organization"
+                                }
+                            },
+                            {
+                                "@type": "Organization",
+                                "@id": "https://www.gram-saathi-wb.online/#organization",
+                                "name": "Gram Saathi",
+                                "url": "https://www.gram-saathi-wb.online/",
+                                "description": "A student project developed for the Seva First Innovation Challenge 2026 by two student developers. It is not an official government organization."
+                            }
+                        ]
+                    })
+                }}
             />
 
             <a className="skip-link" href="#main">
@@ -369,16 +399,16 @@ function Home() {
                             </span>
 
                             <h1>
-                                Government services, closer to{" "}
+                                Discover Digital Citizen Services in{" "}
                                 <span className="hero__highlight">
-                                    every citizen.
+                                    West Bengal.
                                 </span>
                             </h1>
 
                             <p className="hero__lead">
-                                Gram Saathi brings citizen services, government schemes,
-                                applications and public information together in one accessible
-                                digital portal for West Bengal.
+                                Gram Saathi is a student-developed digital platform for West Bengal,
+                                bringing information about citizen services, government schemes,
+                                public notices, applications and complaint assistance together in one place.
                             </p>
 
                             <div className="hero__actions">
@@ -522,9 +552,11 @@ function Home() {
                     <div className="container">
                         <div className="section-head">
                             <span className="eyebrow">Our Services</span>
-                            <h2>Explore citizen services.</h2>
+                            <h2>Explore Citizen Services in West Bengal</h2>
                             <p className="section-lead">
-                                Discover the services and facilities available through Gram Saathi.
+                                Explore citizen service information and useful digital features,
+                                including government scheme details, applications and complaint assistance
+                                through the Gram Saathi platform.
                             </p>
                         </div>
 

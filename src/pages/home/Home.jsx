@@ -277,8 +277,8 @@ function Home() {
     return (
         <>
             <SEO
-                title="Gram Saathi | West Bengal"
-                description="Explore Gram Saathi WB, a student-developed digital platform for West Bengal featuring citizen service information, government schemes, public notices, online applications and complaint tracking."
+                title="Gram Saathi West Bengal | Gram Saathi WB"
+                description="Explore Gram Saathi West Bengal (Gram Saathi WB), a student-developed platform for citizen-service information, schemes, public notices, applications and complaint assistance."
                 robots="index, follow"
                 canonical="https://www.gram-saathi-wb.online/"
                 image="https://www.gram-saathi-wb.online/og-image.png"
@@ -295,7 +295,7 @@ function Home() {
                                 "@id": "https://www.gram-saathi-wb.online/#website",
                                 "name": "Gram Saathi",
                                 "url": "https://www.gram-saathi-wb.online/",
-                                "description": "A student-developed digital platform for exploring citizen services, government scheme information, public notices and complaint assistance in West Bengal.",
+                                "description": "Gram Saathi West Bengal, also known as Gram Saathi WB, is a student-developed digital platform for exploring citizen services, government scheme information, public notices and complaint assistance in West Bengal.",
                                 "inLanguage": "en-IN",
                                 "publisher": {
                                     "@id": "https://www.gram-saathi-wb.online/#organization"
@@ -306,7 +306,7 @@ function Home() {
                                 "@id": "https://www.gram-saathi-wb.online/#organization",
                                 "name": "Gram Saathi",
                                 "url": "https://www.gram-saathi-wb.online/",
-                                "description": "A student project developed for the Seva First Innovation Challenge 2026 by two student developers. It is not an official government organization."
+                                "description": "Gram Saathi WB, also known as Gram Saathi West Bengal, is a student project developed for the Seva First Innovation Challenge 2026 by two student developers. It is not an official government organization.",
                             }
                         ]
                     })
@@ -399,16 +399,18 @@ function Home() {
                             </span>
 
                             <h1>
-                                Discover Digital Citizen Services in{" "}
+                                Gram Saathi{" "}
                                 <span className="hero__highlight">
                                     West Bengal.
                                 </span>
                             </h1>
 
                             <p className="hero__lead">
-                                Gram Saathi is a student-developed digital platform for West Bengal,
-                                bringing information about citizen services, government schemes,
-                                public notices, applications and complaint assistance together in one place.
+                                Gram Saathi WB is a student-developed digital platform
+                                for West Bengal, bringing information about citizen
+                                services, government schemes, public notices,
+                                applications and complaint assistance together in
+                                one place.
                             </p>
 
                             <div className="hero__actions">

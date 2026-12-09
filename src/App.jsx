@@ -6,6 +6,7 @@ import Home from "./pages/home/Home.jsx";
 import Login from "./pages/auth/Login.jsx";
 import SEO from "./SEO.jsx";
 import FAQ from "./pages/home/FAQ.jsx";
+import EmailConfirmed from "./pages/auth/EmailConfirmed.jsx";
 
 function Dashboard({ title }) {
     return <h1>{title}</h1>;
@@ -21,6 +22,19 @@ function App() {
             <Route path="/login" element={<Login />} />
 
             <Route path="/signup" element={<Signup />} />
+
+            <Route
+                path="/email-confirmed"
+                element={
+                    <>
+                        <SEO
+                            title="Email Verified | Gram Saathi"
+                            robots="noindex, nofollow"
+                        />
+                        <EmailConfirmed />
+                    </>
+                }
+            />
 
             <Route
                 path="/resident"

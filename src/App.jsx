@@ -1,6 +1,7 @@
 
 import Signup from "./pages/auth/Signup.jsx";
 import ResidentDashboard from "./pages/dashboards/resident/ResidentDashboard";
+import AdminDashboard from "./pages/dashboards/admin/AdminDashboard.jsx";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Home from "./pages/home/Home.jsx";
 import Login from "./pages/auth/Login.jsx";
@@ -53,8 +54,11 @@ function App() {
                 path="/admin"
                 element={
                     <>
-                        <SEO title="Admin Dashboard | Gram Saathi" robots="noindex, nofollow" />
-                        <Dashboard title="Admin Dashboard" />
+                        <SEO
+                            title="Admin Dashboard | Gram Saathi"
+                            robots="noindex, nofollow"
+                        />
+                        <AdminDashboard />
                     </>
                 }
             />
@@ -63,7 +67,10 @@ function App() {
                 path="/gp"
                 element={
                     <>
-                        <SEO title="GP Officer Dashboard | Gram Saathi" robots="noindex, nofollow" />
+                        <SEO
+                            title="GP Officer Dashboard | Gram Saathi"
+                            robots="noindex, nofollow"
+                        />
                         <Dashboard title="GP Officer Dashboard" />
                     </>
                 }
@@ -73,7 +80,10 @@ function App() {
                 path="/block"
                 element={
                     <>
-                        <SEO title="Block Officer Dashboard | Gram Saathi" robots="noindex, nofollow" />
+                        <SEO
+                            title="Block Officer Dashboard | Gram Saathi"
+                            robots="noindex, nofollow"
+                        />
                         <Dashboard title="Block Officer Dashboard" />
                     </>
                 }
@@ -83,7 +93,10 @@ function App() {
                 path="/district"
                 element={
                     <>
-                        <SEO title="District Officer Dashboard | Gram Saathi" robots="noindex, nofollow" />
+                        <SEO
+                            title="District Officer Dashboard | Gram Saathi"
+                            robots="noindex, nofollow"
+                        />
                         <Dashboard title="District Officer Dashboard" />
                     </>
                 }
@@ -93,7 +106,10 @@ function App() {
                 path="/state"
                 element={
                     <>
-                        <SEO title="State Officer Dashboard | Gram Saathi" robots="noindex, nofollow" />
+                        <SEO
+                            title="State Officer Dashboard | Gram Saathi"
+                            robots="noindex, nofollow"
+                        />
                         <Dashboard title="State Officer Dashboard" />
                     </>
                 }

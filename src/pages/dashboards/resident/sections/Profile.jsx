@@ -11,7 +11,6 @@ function Profile() {
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState("");
     const [messageType, setMessageType] = useState("success");
-    const [locationStatus, setLocationStatus] = useState(null);
 
     const [districts, setDistricts] = useState([]);
     const [blocks, setBlocks] = useState([]);
@@ -32,13 +31,14 @@ function Profile() {
         loadProfile();
     }, []);
 
-    
     async function loadProfile() {
         try {
             setLoading(true);
 
-            const { data: { user }, error: authError } =
-                await supabase.auth.getUser();
+            const {
+                data: { user },
+                error: authError
+            } = await supabase.auth.getUser();
 
             if (authError || !user) {
                 window.location.replace("/login");
@@ -73,16 +73,15 @@ function Profile() {
                 village: data.village || ""
             });
 
-            // Load districts first
+            // Load districts
             const districtRows = await getLocationOptions("district");
             setDistricts(districtRows);
 
-            // Find the saved district code directly from returned rows
             const selectedDistrict = districtRows.find(
                 item => item.option_name === data.district
             );
 
-            // Load blocks using the selected district code
+            // Load blocks for the saved district
             let blockRows = [];
 
             if (selectedDistrict) {
@@ -93,12 +92,11 @@ function Profile() {
 
             setBlocks(blockRows);
 
-            // Find the saved block code directly from returned rows
             const selectedBlock = blockRows.find(
                 item => item.option_name === data.block
             );
 
-            // Load Gram Panchayats using the selected block code
+            // Load Gram Panchayats for the saved block
             let gpRows = [];
 
             if (selectedBlock) {
@@ -109,8 +107,6 @@ function Profile() {
 
             setGramPanchayats(gpRows);
 
-            await loadLocationStatus(user.id);
-
         } catch (error) {
             console.error("Profile loading error:", error);
             showMessage(error.message || "Unable to load profile.", "error");
@@ -118,7 +114,6 @@ function Profile() {
             setLoading(false);
         }
     }
-
 
     async function getLocationOptions(level, args = {}) {
         const { data, error } = await supabase.rpc(
@@ -132,23 +127,24 @@ function Profile() {
         );
 
         if (error) throw error;
+
         return data || [];
     }
 
-    async function loadDistricts(selected = "") {
+    async function loadDistricts() {
         const rows = await getLocationOptions("district");
         setDistricts(rows);
         return rows;
     }
 
-    async function loadBlocks(districtName, selected = "") {
+    async function loadBlocks(districtName) {
         const district = districts.find(
             item => item.option_name === districtName
         );
 
         if (!districtName) {
             setBlocks([]);
-            return;
+            return [];
         }
 
         const rows = await getLocationOptions("block", {
@@ -159,14 +155,14 @@ function Profile() {
         return rows;
     }
 
-    async function loadGramPanchayats(blockName, selected = "") {
+    async function loadGramPanchayats(blockName) {
         const block = blocks.find(
             item => item.option_name === blockName
         );
 
         if (!blockName) {
             setGramPanchayats([]);
-            return;
+            return [];
         }
 
         const rows = await getLocationOptions("gp", {
@@ -177,23 +173,6 @@ function Profile() {
         return rows;
     }
 
-    async function loadLocationStatus(userId) {
-        const { data, error } = await supabase
-            .from("resident_location_change_requests")
-            .select("status, admin_message, created_at")
-            .eq("resident_id", userId)
-            .order("created_at", { ascending: false })
-            .limit(1)
-            .maybeSingle();
-
-        if (error) {
-            console.error("Location status error:", error);
-            return;
-        }
-
-        setLocationStatus(data);
-    }
-
     function showMessage(text, type = "success") {
         setMessage(text);
         setMessageType(type);
@@ -201,7 +180,11 @@ function Profile() {
 
     function updateField(event) {
         const { name, value } = event.target;
-        setForm(previous => ({ ...previous, [name]: value }));
+
+        setForm(previous => ({
+            ...previous,
+            [name]: value
+        }));
     }
 
     async function handleDistrictChange(event) {
@@ -218,11 +201,16 @@ function Profile() {
         setGramPanchayats([]);
 
         try {
+            const selectedDistrict = districts.find(
+                item => item.option_name === district
+            );
+
+            if (!selectedDistrict) return;
+
             const rows = await getLocationOptions("block", {
-                districtCode: districts.find(
-                    item => item.option_name === district
-                )?.option_code
+                districtCode: selectedDistrict.option_code
             });
+
             setBlocks(rows);
         } catch (error) {
             showMessage(error.message, "error");
@@ -241,11 +229,16 @@ function Profile() {
         setGramPanchayats([]);
 
         try {
+            const selectedBlock = blocks.find(
+                item => item.option_name === block
+            );
+
+            if (!selectedBlock) return;
+
             const rows = await getLocationOptions("gp", {
-                blockCode: blocks.find(
-                    item => item.option_name === block
-                )?.option_code
+                blockCode: selectedBlock.option_code
             });
+
             setGramPanchayats(rows);
         } catch (error) {
             showMessage(error.message, "error");
@@ -268,6 +261,7 @@ function Profile() {
             gram_panchayat: profile.gram_panchayat || "",
             village: profile.village || ""
         });
+
         setEditing(false);
         setMessage("");
     }
@@ -282,7 +276,7 @@ function Profile() {
             return;
         }
 
-        if (!/^[6-9]\d{9}$/.test(form.phone)) {
+        if (!/^[6-9]\d{9}$/.test(form.phone.trim())) {
             showMessage("Please enter a valid 10-digit phone number.", "error");
             return;
         }
@@ -301,21 +295,19 @@ function Profile() {
         setMessage("");
 
         try {
-            const locationChanged =
-                form.state !== (profile.state || "") ||
-                form.district !== (profile.district || "") ||
-                form.block !== (profile.block || "") ||
-                form.gram_panchayat !== (profile.gram_panchayat || "") ||
-                form.village.trim() !== (profile.village || "");
-
             const { data, error } = await supabase
                 .from("profiles")
                 .update({
                     full_name: form.full_name.trim(),
                     email: form.email.trim() || null,
-                    phone: form.phone.trim() || null
+                    phone: form.phone.trim(),
+                    state: form.state || RESIDENT_STATE,
+                    district: form.district,
+                    block: form.block,
+                    gram_panchayat: form.gram_panchayat,
+                    village: form.village.trim()
                 })
-                .eq("id", profile.id || (await supabase.auth.getUser()).data.user.id)
+                .eq("id", profile.id)
                 .select(`
                     full_name, phone, email, role, state,
                     district, block, gram_panchayat, village
@@ -324,46 +316,26 @@ function Profile() {
 
             if (error) throw error;
 
-            if (locationChanged) {
-                const { data: { user } } = await supabase.auth.getUser();
-
-                const { error: requestError } = await supabase
-                    .from("resident_location_change_requests")
-                    .insert({
-                        resident_id: user.id,
-                        current_state: profile.state,
-                        current_district: profile.district,
-                        current_block: profile.block,
-                        current_gram_panchayat: profile.gram_panchayat,
-                        current_village: profile.village,
-                        requested_state: form.state,
-                        requested_district: form.district,
-                        requested_block: form.block,
-                        requested_gram_panchayat: form.gram_panchayat,
-                        requested_village: form.village.trim(),
-                        status: "pending"
-                    });
-
-                if (requestError) throw requestError;
-
-                await loadLocationStatus(user.id);
-            }
-
             setProfile({
                 ...data,
-                state: profile.state,
-                district: profile.district,
-                block: profile.block,
-                gram_panchayat: profile.gram_panchayat,
-                village: profile.village
+                id: profile.id
+            });
+
+            setForm({
+                full_name: data.full_name || "",
+                email: data.email || "",
+                phone: data.phone || "",
+                state: data.state || RESIDENT_STATE,
+                district: data.district || "",
+                block: data.block || "",
+                gram_panchayat: data.gram_panchayat || "",
+                village: data.village || ""
             });
 
             setEditing(false);
 
             showMessage(
-                locationChanged
-                    ? "Personal details saved. Your location change request has been submitted for admin approval."
-                    : "Your profile has been updated successfully."
+                "Your profile and location have been updated successfully."
             );
 
         } catch (error) {
@@ -414,15 +386,6 @@ function Profile() {
                 </div>
             )}
 
-            {locationStatus && (
-                <div className="profile-message">
-                    Latest location request: <strong>{locationStatus.status.toUpperCase()}</strong>
-                    {locationStatus.admin_message && (
-                        <p>Administrator message: {locationStatus.admin_message}</p>
-                    )}
-                </div>
-            )}
-
             <div className="profile-card">
                 <div className="profile-card-heading">
                     <i className="fa-solid fa-user-circle"></i>
@@ -437,17 +400,33 @@ function Profile() {
                         <div className="profile-grid">
                             <label>
                                 Full Name
-                                <input name="full_name" value={form.full_name} onChange={updateField} required />
+                                <input
+                                    name="full_name"
+                                    value={form.full_name}
+                                    onChange={updateField}
+                                    required
+                                />
                             </label>
 
                             <label>
                                 Email Address
-                                <input type="email" name="email" value={form.email} onChange={updateField} />
+                                <input
+                                    type="email"
+                                    name="email"
+                                    value={form.email}
+                                    onChange={updateField}
+                                />
                             </label>
 
                             <label>
                                 Phone Number
-                                <input name="phone" value={form.phone} onChange={updateField} maxLength="10" required />
+                                <input
+                                    name="phone"
+                                    value={form.phone}
+                                    onChange={updateField}
+                                    maxLength="10"
+                                    required
+                                />
                             </label>
 
                             <label>
@@ -457,32 +436,65 @@ function Profile() {
 
                             <label>
                                 District
-                                <select value={form.district} onChange={handleDistrictChange} required>
+                                <select
+                                    value={form.district}
+                                    onChange={handleDistrictChange}
+                                    required
+                                >
                                     <option value="">Select District</option>
                                     {districts.map(item => (
-                                        <option key={item.option_code} value={item.option_name}>{item.option_name}</option>
+                                        <option
+                                            key={item.option_code}
+                                            value={item.option_name}
+                                        >
+                                            {item.option_name}
+                                        </option>
                                     ))}
                                 </select>
                             </label>
 
                             <label>
                                 Block
-                                <select name="block" value={form.block} onChange={handleBlockChange} required disabled={!blocks.length}>
+                                <select
+                                    name="block"
+                                    value={form.block}
+                                    onChange={handleBlockChange}
+                                    required
+                                    disabled={!blocks.length}
+                                >
                                     <option value="">Select Block</option>
                                     {blocks.map(item => (
-                                        <option key={item.option_code} value={item.option_name}>{item.option_name}</option>
+                                        <option
+                                            key={item.option_code}
+                                            value={item.option_name}
+                                        >
+                                            {item.option_name}
+                                        </option>
                                     ))}
                                 </select>
                             </label>
 
                             <label>
                                 Gram Panchayat
-                                <select name="gram_panchayat" value={form.gram_panchayat} onChange={updateField} required disabled={!gramPanchayats.length}>
+                                <select
+                                    name="gram_panchayat"
+                                    value={form.gram_panchayat}
+                                    onChange={updateField}
+                                    required
+                                    disabled={!gramPanchayats.length}
+                                >
                                     <option value="">Select Gram Panchayat</option>
                                     {gramPanchayats.map(item => (
-                                        <option key={item.option_code} value={item.option_name}>{item.option_name}</option>
+                                        <option
+                                            key={item.option_code}
+                                            value={item.option_name}
+                                        >
+                                            {item.option_name}
+                                        </option>
                                     ))}
-                                    <option value="Not Available">Not Available</option>
+                                    <option value="Not Available">
+                                        Not Available
+                                    </option>
                                 </select>
                             </label>
 
@@ -503,7 +515,12 @@ function Profile() {
                             <button type="submit" disabled={saving}>
                                 {saving ? "Saving..." : "Save Changes"}
                             </button>
-                            <button type="button" onClick={cancelEditing} disabled={saving}>
+
+                            <button
+                                type="button"
+                                onClick={cancelEditing}
+                                disabled={saving}
+                            >
                                 Cancel
                             </button>
                         </div>
@@ -513,7 +530,9 @@ function Profile() {
                         {fields.map(([label, key]) => (
                             <div className="profile-field" key={key}>
                                 <span>{label}</span>
-                                <strong>{profile[key] || "Not provided"}</strong>
+                                <strong>
+                                    {profile[key] || "Not provided"}
+                                </strong>
                             </div>
                         ))}
                     </div>
